@@ -1,9 +1,9 @@
 {
 	"schemaVersion": 1,
-	"id": "foliage-enhancer",
+	"id": "foliageenhancer",
 	"version": "${version}",
 	"name": "Foliage Enhancer",
-	"description": "This is an example description! Tell everyone what your mod is about!",
+	"description": "Client-side foliage particles.",
 	"authors": [
 		"Me!"
 	],
@@ -12,18 +12,14 @@
 		"sources": "https://github.com/FabricMC/fabric-example-mod"
 	},
 	"license": "CC0-1.0",
-	"icon": "assets/foliage-enhancer/icon.png",
-	"environment": "*",
+	"icon": "assets/foliageenhancer/icon.png",
+	"environment": "client",
 	"entrypoints": {
-		"main": [
-			"com.reusqi.foliageenhancer.FoliageEnhancer"
-		],
 		"client": [
 			"com.reusqi.foliageenhancer.client.FoliageEnhancerClient"
 		]
 	},
 	"mixins": [
-		"foliage-enhancer.mixins.json",
 		{
 			"config": "foliage-enhancer.client.mixins.json",
 			"environment": "client"
