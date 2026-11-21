@@ -3,7 +3,8 @@
 	"package": "com.reusqi.foliageenhancer.client.mixin",
 	"compatibilityLevel": "JAVA_25",
 	"client": [
-		"ExampleClientMixin"
+		"ExampleClientMixin",
+		"VanillaPoplarParticleMixin"
 	],
 	"injectors": {
 		"defaultRequire": 1

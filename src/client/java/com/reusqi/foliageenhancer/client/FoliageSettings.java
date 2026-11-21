@@ -20,11 +20,14 @@ public final class FoliageSettings {
 	/** Spawn poplar leaf particles when enabled. */
 	public static final boolean POPLAR_LEAVES_ENABLED = true;
 
+	/** Replace vanilla Poplar falling-leaf particles with our POPLAR_LEAF particles. */
+	public static final boolean REPLACE_VANILLA_POPLAR_PARTICLES = true;
+
 	/** Chance to spawn once a valid poplar leaf block is found (P). */
-	public static final float POPLAR_SPAWN_CHANCE = 0.03F;
+	public static final float POPLAR_SPAWN_CHANCE = 0.6F;
 
 	/** Poplar may not spawn when active count is at or above this share of the cap. */
-	public static final float POPLAR_BUDGET_SHARE = 0.6F;
+	public static final float POPLAR_BUDGET_SHARE = 0.7F;
 
 	/** Tint for red poplar leaves. */
 	public static final int RED_POPLAR_TINT = 0xFFD43C2F;
@@ -48,7 +51,7 @@ public final class FoliageSettings {
 	public static final float SPAWN_CHANCE = 0.10F;
 
 	/** Hard cap on active particles spawned by this mod. */
-	public static final int PARTICLE_BUDGET = 120;
+	public static final int PARTICLE_BUDGET = 160;
 
 	/** Use the block/biome tint from getClientLeafTintColor instead of NEEDLE_TINT. */
 	public static final boolean USE_BLOCK_TINT = false;

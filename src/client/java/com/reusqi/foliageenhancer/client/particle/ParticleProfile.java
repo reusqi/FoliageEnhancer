@@ -49,7 +49,7 @@ public record ParticleProfile(
 
 	/** Slower-falling, wider-drifting tinted poplar leaf. */
 	public static final ParticleProfile POPLAR = new ParticleProfile(
-		0.09F,
+		0.20F,
 		0.025F,
 		0.015F,
 		0.98F,
