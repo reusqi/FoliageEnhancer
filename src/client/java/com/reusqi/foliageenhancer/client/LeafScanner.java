@@ -34,11 +34,14 @@ public final class LeafScanner {
 		if (level != this.lastLevel) {
 			this.lastLevel = level;
 			ParticleBudget.reset();
+			WindState.reset();
 		}
 
 		if (level == null || client.player == null) {
 			return;
 		}
+
+		WindState.tick(level);
 
 		if (FoliageSettings.DEBUG && ++this.debugTicks >= 100) {
 			this.debugTicks = 0;

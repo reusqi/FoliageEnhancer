@@ -1,6 +1,7 @@
 package com.reusqi.foliageenhancer.client.particle;
 
 import com.reusqi.foliageenhancer.client.ParticleBudget;
+import com.reusqi.foliageenhancer.client.WindState;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
@@ -85,6 +86,8 @@ public class LeafParticle extends SingleQuadParticle {
 			double drift = Mth.sin(this.driftPhase) * this.profile.driftSpeed();
 			this.xd = this.driftDirectionX * drift;
 			this.zd = this.driftDirectionZ * drift;
+			this.xd += WindState.windX * this.profile.windResponse();
+			this.zd += WindState.windZ * this.profile.windResponse();
 			this.oRoll = this.roll;
 			this.roll += this.rollSpeed;
 		} else {

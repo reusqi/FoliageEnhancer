@@ -8,11 +8,23 @@ public final class FoliageSettings {
 	private FoliageSettings() {
 	}
 
+	/** Master switch for client-side wind that pushes our particles. */
+	public static final boolean WIND_ENABLED = true;
+
+	/** Maximum horizontal push per tick from wind. */
+	public static final float WIND_STRENGTH = 0.04F;
+
+	/** Ticks between wind target changes. */
+	public static final int WIND_CHANGE_INTERVAL_TICKS = 400;
+
+	/** Chance per target change that wind strength is raised (gust). */
+	public static final float WIND_GUST_CHANCE = 0.02F;
+
 	/** Master switch for the scanner. */
 	public static final boolean ENABLED = true;
 
 	/** Log the active particle count roughly every 100 ticks. */
-	public static final boolean DEBUG = false;
+	public static final boolean DEBUG = true;
 
 	/** Spawn spruce needle particles when enabled. */
 	public static final boolean SPRUCE_NEEDLES_ENABLED = true;
