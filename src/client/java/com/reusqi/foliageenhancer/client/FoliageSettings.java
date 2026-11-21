@@ -14,6 +14,27 @@ public final class FoliageSettings {
 	/** Log the active particle count roughly every 100 ticks. */
 	public static final boolean DEBUG = false;
 
+	/** Spawn spruce needle particles when enabled. */
+	public static final boolean SPRUCE_NEEDLES_ENABLED = true;
+
+	/** Spawn poplar leaf particles when enabled. */
+	public static final boolean POPLAR_LEAVES_ENABLED = true;
+
+	/** Chance to spawn once a valid poplar leaf block is found (P). */
+	public static final float POPLAR_SPAWN_CHANCE = 0.03F;
+
+	/** Poplar may not spawn when active count is at or above this share of the cap. */
+	public static final float POPLAR_BUDGET_SHARE = 0.6F;
+
+	/** Tint for red poplar leaves. */
+	public static final int RED_POPLAR_TINT = 0xFFD43C2F;
+
+	/** Tint for orange poplar leaves. */
+	public static final int ORANGE_POPLAR_TINT = 0xFFED7D1A;
+
+	/** Tint for yellow poplar leaves. */
+	public static final int YELLOW_POPLAR_TINT = 0xFFFFC424;
+
 	/** Ticks between scan runs (N). */
 	public static final int SCAN_INTERVAL_TICKS = 2;
 

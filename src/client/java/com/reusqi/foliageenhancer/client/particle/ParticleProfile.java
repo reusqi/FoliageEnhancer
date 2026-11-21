@@ -46,4 +46,16 @@ public record ParticleProfile(
 		180,
 		160
 	);
+
+	/** Slower-falling, wider-drifting tinted poplar leaf. */
+	public static final ParticleProfile POPLAR = new ParticleProfile(
+		0.09F,
+		0.025F,
+		0.015F,
+		0.98F,
+		0.05F,
+		0.018F,
+		340,
+		260
+	);
 }

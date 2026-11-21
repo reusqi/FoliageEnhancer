@@ -6,6 +6,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
@@ -89,7 +90,48 @@ public final class LeafScanner {
 			}
 
 			BlockState state = level.getBlockState(this.samplePos);
-			if (!state.is(Blocks.SPRUCE_LEAVES)) {
+			Block block = state.getBlock();
+
+			ParticleType<ColorParticleOption> type;
+			int tint;
+			float spawnChance;
+
+			if (block == Blocks.SPRUCE_LEAVES) {
+				if (!FoliageSettings.SPRUCE_NEEDLES_ENABLED) {
+					continue;
+				}
+				type = FoliageEnhancerClient.NEEDLE;
+				spawnChance = FoliageSettings.SPAWN_CHANCE;
+				if (FoliageSettings.USE_BLOCK_TINT) {
+					tint = level.getClientLeafTintColor(this.samplePos);
+					if (tint == -1) {
+						tint = FoliageSettings.SPRUCE_FALLBACK_TINT;
+					}
+				} else {
+					tint = FoliageSettings.NEEDLE_TINT;
+				}
+			} else if (block == Blocks.RED_POPLAR_LEAVES) {
+				if (!FoliageSettings.POPLAR_LEAVES_ENABLED) {
+					continue;
+				}
+				type = FoliageEnhancerClient.POPLAR_LEAF;
+				spawnChance = FoliageSettings.POPLAR_SPAWN_CHANCE;
+				tint = FoliageSettings.RED_POPLAR_TINT;
+			} else if (block == Blocks.ORANGE_POPLAR_LEAVES) {
+				if (!FoliageSettings.POPLAR_LEAVES_ENABLED) {
+					continue;
+				}
+				type = FoliageEnhancerClient.POPLAR_LEAF;
+				spawnChance = FoliageSettings.POPLAR_SPAWN_CHANCE;
+				tint = FoliageSettings.ORANGE_POPLAR_TINT;
+			} else if (block == Blocks.YELLOW_POPLAR_LEAVES) {
+				if (!FoliageSettings.POPLAR_LEAVES_ENABLED) {
+					continue;
+				}
+				type = FoliageEnhancerClient.POPLAR_LEAF;
+				spawnChance = FoliageSettings.POPLAR_SPAWN_CHANCE;
+				tint = FoliageSettings.YELLOW_POPLAR_TINT;
+			} else {
 				continue;
 			}
 
@@ -107,7 +149,13 @@ public final class LeafScanner {
 
 			this.samplePos.setY(leafY);
 
-			if (random.nextFloat() >= FoliageSettings.SPAWN_CHANCE) {
+			if (type == FoliageEnhancerClient.POPLAR_LEAF) {
+				if (ParticleBudget.active() >= (int) (FoliageSettings.PARTICLE_BUDGET * FoliageSettings.POPLAR_BUDGET_SHARE)) {
+					continue;
+				}
+			}
+
+			if (random.nextFloat() >= spawnChance) {
 				continue;
 			}
 
@@ -115,19 +163,8 @@ public final class LeafScanner {
 				return;
 			}
 
-			int tint;
-
-			if (FoliageSettings.USE_BLOCK_TINT) {
-				tint = level.getClientLeafTintColor(this.samplePos);
-				if (tint == -1) {
-					tint = FoliageSettings.SPRUCE_FALLBACK_TINT;
-				}
-			} else {
-				tint = FoliageSettings.NEEDLE_TINT;
-			}
-
 			level.addParticle(
-				ColorParticleOption.create(FoliageEnhancerClient.NEEDLE, tint),
+				ColorParticleOption.create(type, tint),
 				this.samplePos.getX() + random.nextDouble(),
 				leafY - 0.05,
 				this.samplePos.getZ() + random.nextDouble(),

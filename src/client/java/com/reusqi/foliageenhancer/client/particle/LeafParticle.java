@@ -156,4 +156,33 @@ public class LeafParticle extends SingleQuadParticle {
 			return particle;
 		}
 	}
+
+	public static final class PoplarProvider implements ParticleProvider<ColorParticleOption> {
+		private final SpriteSet sprites;
+
+		public PoplarProvider(final SpriteSet sprites) {
+			this.sprites = sprites;
+		}
+
+		@Override
+		public Particle createParticle(
+			final ColorParticleOption options,
+			final ClientLevel level,
+			final double x,
+			final double y,
+			final double z,
+			final double xAux,
+			final double yAux,
+			final double zAux,
+			final RandomSource random
+		) {
+			if (ParticleBudget.isFull()) {
+				return null;
+			}
+
+			LeafParticle particle = new LeafParticle(level, x, y, z, this.sprites.get(random), ParticleProfile.POPLAR);
+			particle.setColor(options.getRed(), options.getGreen(), options.getBlue());
+			return particle;
+		}
+	}
 }

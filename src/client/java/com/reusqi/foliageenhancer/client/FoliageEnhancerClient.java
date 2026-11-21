@@ -21,6 +21,10 @@ public class FoliageEnhancerClient implements ClientModInitializer {
 		ColorParticleOption::codec,
 		ColorParticleOption::streamCodec
 	);
+	public static final ParticleType<ColorParticleOption> POPLAR_LEAF = FabricParticleTypes.complex(
+		ColorParticleOption::codec,
+		ColorParticleOption::streamCodec
+	);
 
 	private final LeafScanner leafScanner = new LeafScanner();
 
@@ -28,8 +32,10 @@ public class FoliageEnhancerClient implements ClientModInitializer {
 	public void onInitializeClient() {
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "leaf"), LEAF);
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "needle"), NEEDLE);
+		Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "poplar_leaf"), POPLAR_LEAF);
 		ParticleProviderRegistry.getInstance().register(LEAF, LeafParticle.Provider::new);
 		ParticleProviderRegistry.getInstance().register(NEEDLE, LeafParticle.NeedleProvider::new);
+		ParticleProviderRegistry.getInstance().register(POPLAR_LEAF, LeafParticle.PoplarProvider::new);
 		ClientTickEvents.END_CLIENT_TICK.register(this.leafScanner::tick);
 	}
 }
