@@ -2,21 +2,34 @@ package com.reusqi.foliageenhancer.client;
 
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
 
 /**
  * Shared, client-side wind state. Updated once per client tick from the
  * END_CLIENT_TICK handler, never per particle. All fields are static floats
  * and the update is allocation-free.
+ *
+ * <p>The breeze is smoothed toward a new target every
+ * {@link FoliageSettings#WIND_CHANGE_INTERVAL_TICKS} ticks. Separately, short
+ * gusts occur on a random 500-700 tick timer; each gust applies a strength
+ * multiplier (ramp up 20 ticks, hold 80, ramp down 40) to the breeze output
+ * without feeding back into the smoothing, so there is no compounding.
  */
 public final class WindState {
 	public static float windX;
 	public static float windZ;
-	public static float targetX;
-	public static float targetZ;
+
+	private static float breezeX;
+	private static float breezeZ;
+	private static float targetX;
+	private static float targetZ;
 
 	private static int ticksSinceChange;
 	private static int changeInterval;
+
+	/** Ticks remaining until the next gust starts (counts down). */
+	private static int gustIntervalTicks;
+	/** Ticks remaining in the current gust envelope (&gt;0 means gusting). */
+	private static int gustTicksLeft;
 
 	private WindState() {
 	}
@@ -33,27 +46,60 @@ public final class WindState {
 			changeInterval = FoliageSettings.WIND_CHANGE_INTERVAL_TICKS;
 		}
 
-		windX += (targetX - windX) * 0.01F;
-		windZ += (targetZ - windZ) * 0.01F;
+		breezeX += (targetX - breezeX) * 0.01F;
+		breezeZ += (targetZ - breezeZ) * 0.01F;
+
+		float intensity = 0.0F;
+		if (gustTicksLeft > 0) {
+			gustTicksLeft--;
+			intensity = gustIntensity(gustTicksLeft);
+			if (gustTicksLeft == 0) {
+				gustIntervalTicks =
+					level.getRandom().nextInt(FoliageSettings.GUST_MAX_INTERVAL_TICKS - FoliageSettings.GUST_MIN_INTERVAL_TICKS)
+						+ FoliageSettings.GUST_MIN_INTERVAL_TICKS;
+			}
+		} else if (gustIntervalTicks > 0) {
+			gustIntervalTicks--;
+		} else {
+			gustTicksLeft = 139; // first tick of the 140-tick envelope
+			intensity = gustIntensity(gustTicksLeft);
+			gustIntervalTicks =
+				level.getRandom().nextInt(FoliageSettings.GUST_MAX_INTERVAL_TICKS - FoliageSettings.GUST_MIN_INTERVAL_TICKS)
+					+ FoliageSettings.GUST_MIN_INTERVAL_TICKS;
+		}
+
+		final float gMult = 1.0F + (FoliageSettings.GUST_MULTIPLIER - 1.0F) * intensity;
+		windX = breezeX * gMult;
+		windZ = breezeZ * gMult;
+	}
+
+	private static float gustIntensity(final int remaining) {
+		// remaining: 139..0 after this tick's decrement; envelope 20/80/40.
+		if (remaining >= 120) {
+			return (140 - remaining) / 20.0F;
+		}
+		if (remaining >= 40) {
+			return 1.0F;
+		}
+		return remaining / 40.0F;
 	}
 
 	private static void pickNewTarget(final ClientLevel level) {
-		final RandomSource random = level.getRandom();
-		final float angle = random.nextFloat() * Mth.TWO_PI;
-		float strength = FoliageSettings.WIND_STRENGTH;
-		if (random.nextFloat() < FoliageSettings.WIND_GUST_CHANCE) {
-			strength *= 2.0F;
-		}
-		targetX = Mth.cos(angle) * strength;
-		targetZ = Mth.sin(angle) * strength;
+		final float angle = level.getRandom().nextFloat() * Mth.TWO_PI;
+		targetX = Mth.cos(angle) * FoliageSettings.WIND_STRENGTH;
+		targetZ = Mth.sin(angle) * FoliageSettings.WIND_STRENGTH;
 	}
 
 	public static void reset() {
 		windX = 0.0F;
 		windZ = 0.0F;
+		breezeX = 0.0F;
+		breezeZ = 0.0F;
 		targetX = 0.0F;
 		targetZ = 0.0F;
 		ticksSinceChange = 0;
 		changeInterval = FoliageSettings.WIND_CHANGE_INTERVAL_TICKS;
+		gustIntervalTicks = 0;
+		gustTicksLeft = 0;
 	}
 }

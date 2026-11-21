@@ -17,8 +17,14 @@ public final class FoliageSettings {
 	/** Ticks between wind target changes. */
 	public static final int WIND_CHANGE_INTERVAL_TICKS = 400;
 
-	/** Chance per target change that wind strength is raised (gust). */
-	public static final float WIND_GUST_CHANCE = 0.02F;
+	/** Minimum ticks between gusts (random 500-700, ~30s average). */
+	public static final int GUST_MIN_INTERVAL_TICKS = 500;
+
+	/** Maximum ticks between gusts (random 500-700, ~30s average). */
+	public static final int GUST_MAX_INTERVAL_TICKS = 700;
+
+	/** Strength multiplier applied during a gust (2.5x breeze strength). */
+	public static final float GUST_MULTIPLIER = 2.5F;
 
 	/** Master switch for the scanner. */
 	public static final boolean ENABLED = true;
