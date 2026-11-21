@@ -3,10 +3,13 @@ package com.reusqi.foliageenhancer.client;
 import com.reusqi.foliageenhancer.client.particle.LeafParticle;
 
 import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 import net.fabricmc.fabric.api.particle.v1.FabricParticleTypes;
 
 import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -14,10 +17,19 @@ import net.minecraft.resources.Identifier;
 public class FoliageEnhancerClient implements ClientModInitializer {
 	public static final String MOD_ID = "foliageenhancer";
 	public static final SimpleParticleType LEAF = FabricParticleTypes.simple();
+	public static final ParticleType<ColorParticleOption> NEEDLE = FabricParticleTypes.complex(
+		ColorParticleOption::codec,
+		ColorParticleOption::streamCodec
+	);
+
+	private final LeafScanner leafScanner = new LeafScanner();
 
 	@Override
 	public void onInitializeClient() {
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "leaf"), LEAF);
+		Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "needle"), NEEDLE);
 		ParticleProviderRegistry.getInstance().register(LEAF, LeafParticle.Provider::new);
+		ParticleProviderRegistry.getInstance().register(NEEDLE, LeafParticle.NeedleProvider::new);
+		ClientTickEvents.END_CLIENT_TICK.register(this.leafScanner::tick);
 	}
 }

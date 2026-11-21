@@ -23,7 +23,7 @@ public record ParticleProfile(
 	int driftPeriodTicks,
 	int lifetime
 ) {
-	/** The only profile for now. */
+	/** Slow, wide leaf used by the hand-spawnable leaf particle. */
 	public static final ParticleProfile LEAF = new ParticleProfile(
 		0.08F,
 		0.035F,
@@ -33,5 +33,17 @@ public record ParticleProfile(
 		0.012F,
 		260,
 		220
+	);
+
+	/** Smaller, slightly faster needle with less rotation. */
+	public static final ParticleProfile NEEDLE = new ParticleProfile(
+		0.055F,
+		0.05F,
+		0.02F,
+		0.98F,
+		0.025F,
+		0.008F,
+		180,
+		160
 	);
 }

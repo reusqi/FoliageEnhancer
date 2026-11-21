@@ -1,18 +1,22 @@
 package com.reusqi.foliageenhancer.client.particle;
 
+import com.reusqi.foliageenhancer.client.ParticleBudget;
+
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 /**
- * A small leaf that falls slowly, spins, and drifts sideways. All numbers come
- * from {@link ParticleProfile}; this class only contains the behaviour.
+ * A small leaf or needle that falls slowly, spins, and drifts sideways. All
+ * numbers come from {@link ParticleProfile}; this class only contains the
+ * behaviour.
  */
 public class LeafParticle extends SingleQuadParticle {
 	private final ParticleProfile profile;
@@ -22,9 +26,16 @@ public class LeafParticle extends SingleQuadParticle {
 	private final float driftPhaseStep;
 	private float driftPhase;
 
-	LeafParticle(final ClientLevel level, final double x, final double y, final double z, final TextureAtlasSprite sprite) {
+	LeafParticle(
+		final ClientLevel level,
+		final double x,
+		final double y,
+		final double z,
+		final TextureAtlasSprite sprite,
+		final ParticleProfile profile
+	) {
 		super(level, x, y, z, sprite);
-		this.profile = ParticleProfile.LEAF;
+		this.profile = profile;
 
 		this.quadSize = this.profile.size();
 		this.setSize(this.profile.size(), this.profile.size());
@@ -40,11 +51,22 @@ public class LeafParticle extends SingleQuadParticle {
 		this.driftPhase = this.random.nextFloat() * Mth.TWO_PI;
 		float driftPeriod = this.profile.driftPeriodTicks() * (0.7F + this.random.nextFloat() * 0.6F);
 		this.driftPhaseStep = Mth.TWO_PI / driftPeriod;
+
+		ParticleBudget.increment();
 	}
 
 	@Override
 	protected SingleQuadParticle.Layer getLayer() {
 		return SingleQuadParticle.Layer.OPAQUE;
+	}
+
+	@Override
+	public void remove() {
+		if (!this.removed) {
+			ParticleBudget.decrement();
+		}
+
+		super.remove();
 	}
 
 	@Override
@@ -98,7 +120,40 @@ public class LeafParticle extends SingleQuadParticle {
 			final double zAux,
 			final RandomSource random
 		) {
-			return new LeafParticle(level, x, y, z, this.sprites.get(random));
+			if (ParticleBudget.isFull()) {
+				return null;
+			}
+
+			return new LeafParticle(level, x, y, z, this.sprites.get(random), ParticleProfile.LEAF);
+		}
+	}
+
+	public static final class NeedleProvider implements ParticleProvider<ColorParticleOption> {
+		private final SpriteSet sprites;
+
+		public NeedleProvider(final SpriteSet sprites) {
+			this.sprites = sprites;
+		}
+
+		@Override
+		public Particle createParticle(
+			final ColorParticleOption options,
+			final ClientLevel level,
+			final double x,
+			final double y,
+			final double z,
+			final double xAux,
+			final double yAux,
+			final double zAux,
+			final RandomSource random
+		) {
+			if (ParticleBudget.isFull()) {
+				return null;
+			}
+
+			LeafParticle particle = new LeafParticle(level, x, y, z, this.sprites.get(random), ParticleProfile.NEEDLE);
+			particle.setColor(options.getRed(), options.getGreen(), options.getBlue());
+			return particle;
 		}
 	}
 }
