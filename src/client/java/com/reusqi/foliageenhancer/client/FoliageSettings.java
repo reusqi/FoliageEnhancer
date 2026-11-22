@@ -2,14 +2,25 @@ package com.reusqi.foliageenhancer.client;
 
 /**
  * Plain tunables for the client-side foliage scanner. Deliberately free of
- * Minecraft types, with no config screen and no file I/O yet.
+ * Minecraft types.
+ *
+ * <p>Fields that are NOT final are user settings: {@link FoliageConfig} loads
+ * them from config/foliageenhancer.properties at startup (and a later settings
+ * screen will change them at runtime). Everything final is an internal tuning
+ * constant. Only the client thread reads or writes these.
  */
 public final class FoliageSettings {
 	private FoliageSettings() {
 	}
 
 	/** Master switch for client-side wind that pushes our particles. */
-	public static final boolean WIND_ENABLED = true;
+	public static boolean WIND_ENABLED = true;
+
+	/** Ticks between each particle's re-check of whether it can see the sky. */
+	public static final int SHELTER_CHECK_INTERVAL_TICKS = 10;
+
+	/** Fraction of wind still felt by a particle that cannot see the sky (0 = none). */
+	public static final float SHELTERED_WIND_FACTOR = 0.15F;
 
 	/** Maximum horizontal push per tick from wind. */
 	public static final float WIND_STRENGTH = 0.04F;
@@ -27,19 +38,19 @@ public final class FoliageSettings {
 	public static final float GUST_MULTIPLIER = 2.5F;
 
 	/** Master switch for the scanner. */
-	public static final boolean ENABLED = true;
+	public static boolean ENABLED = true;
 
 	/** Log the active particle count roughly every 100 ticks. */
-	public static final boolean DEBUG = true;
+	public static boolean DEBUG = false;
 
 	/** Spawn spruce needle particles when enabled. */
-	public static final boolean SPRUCE_NEEDLES_ENABLED = true;
+	public static boolean SPRUCE_NEEDLES_ENABLED = true;
 
-	/** Spawn poplar leaf particles when enabled. */
-	public static final boolean POPLAR_LEAVES_ENABLED = true;
-
-	/** Replace vanilla Poplar falling-leaf particles with our POPLAR_LEAF particles. */
-	public static final boolean REPLACE_VANILLA_POPLAR_PARTICLES = true;
+	/**
+	 * Our Poplar leaves. When true they replace vanilla's Poplar particles
+	 * (vanilla ones are hidden); when false, vanilla's Poplar particles return.
+	 */
+	public static boolean POPLAR_LEAVES_ENABLED = true;
 
 	/** Chance to spawn once a valid poplar leaf block is found (P). */
 	public static final float POPLAR_SPAWN_CHANCE = 0.6F;
@@ -59,17 +70,42 @@ public final class FoliageSettings {
 	/** Ticks between scan runs (N). */
 	public static final int SCAN_INTERVAL_TICKS = 2;
 
-	/** Random positions sampled per run (K). */
-	public static final int SAMPLES_PER_RUN = 48;
+	/**
+	 * Valid in-sphere positions sampled per run (K). Points from the bounding
+	 * cube that fall outside the sphere are re-drawn instead of wasted.
+	 */
+	public static int SAMPLES_PER_RUN = 48;
 
 	/** Sampling radius in blocks around the player (R). */
-	public static final int SCAN_RADIUS = 16;
+	public static int SCAN_RADIUS = 16;
+
+	/**
+	 * Outer scan radius for Poplar only. 32 matches vanilla's particle range
+	 * (ClientLevel drops particles further than 32 blocks from the camera).
+	 */
+	public static int POPLAR_SCAN_RADIUS = 32;
+
+	/**
+	 * Extra Poplar-only samples per run in the shell between SCAN_RADIUS and
+	 * POPLAR_SCAN_RADIUS. The shell is ~7x the inner volume, so 7 x 48 keeps
+	 * the same sample density as the inner sphere.
+	 */
+	public static int POPLAR_OUTER_SAMPLES_PER_RUN = 336;
+
+	/** Base samples per run at density 1.0; SAMPLES_PER_RUN = base x density. */
+	public static final int BASE_SAMPLES_PER_RUN = 48;
+
+	/** Base outer Poplar samples at density 1.0 and a 32-block range. */
+	public static final int BASE_POPLAR_OUTER_SAMPLES_PER_RUN = 336;
+
+	/** Default inner scan radius; capped by the user's particle range. */
+	public static final int BASE_SCAN_RADIUS = 16;
 
 	/** Chance to spawn once a valid spruce leaf block is found (P). */
 	public static final float SPAWN_CHANCE = 0.10F;
 
 	/** Hard cap on active particles spawned by this mod. */
-	public static final int PARTICLE_BUDGET = 160;
+	public static int PARTICLE_BUDGET = 160;
 
 	/** Use the block/biome tint from getClientLeafTintColor instead of NEEDLE_TINT. */
 	public static final boolean USE_BLOCK_TINT = false;

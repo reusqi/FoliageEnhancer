@@ -3,14 +3,10 @@
 	"id": "foliageenhancer",
 	"version": "${version}",
 	"name": "Foliage Enhancer",
-	"description": "Client-side foliage particles.",
+	"description": "Client-side falling leaves, spruce needles and Poplar leaves that drift on a shared wind with gusts.",
 	"authors": [
-		"Me!"
+		"reusqi"
 	],
-	"contact": {
-		"homepage": "https://fabricmc.net/",
-		"sources": "https://github.com/FabricMC/fabric-example-mod"
-	},
 	"license": "CC0-1.0",
 	"icon": "assets/foliageenhancer/icon.png",
 	"environment": "client",

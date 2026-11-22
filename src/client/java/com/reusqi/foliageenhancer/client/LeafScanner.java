@@ -6,7 +6,6 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ColorParticleOption;
-import net.minecraft.core.particles.ParticleType;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
@@ -22,6 +21,16 @@ import org.slf4j.LoggerFactory;
  */
 public final class LeafScanner {
 	private static final Logger LOGGER = LoggerFactory.getLogger(FoliageEnhancerClient.MOD_ID);
+
+	// Fixed-colour spawn options are immutable, so build them once instead of per spawn.
+	private static final ColorParticleOption NEEDLE_OPTION =
+		ColorParticleOption.create(FoliageEnhancerClient.NEEDLE, FoliageSettings.NEEDLE_TINT);
+	private static final ColorParticleOption RED_POPLAR_OPTION =
+		ColorParticleOption.create(FoliageEnhancerClient.POPLAR_LEAF, FoliageSettings.RED_POPLAR_TINT);
+	private static final ColorParticleOption ORANGE_POPLAR_OPTION =
+		ColorParticleOption.create(FoliageEnhancerClient.POPLAR_LEAF, FoliageSettings.ORANGE_POPLAR_TINT);
+	private static final ColorParticleOption YELLOW_POPLAR_OPTION =
+		ColorParticleOption.create(FoliageEnhancerClient.POPLAR_LEAF, FoliageSettings.YELLOW_POPLAR_TINT);
 
 	private final BlockPos.MutableBlockPos samplePos = new BlockPos.MutableBlockPos();
 	private ClientLevel lastLevel;
@@ -65,20 +74,62 @@ public final class LeafScanner {
 			return;
 		}
 
-		final int radius = FoliageSettings.SCAN_RADIUS;
+		// Inner sphere: every supported leaf type.
+		this.scanPass(level, player, 0, FoliageSettings.SCAN_RADIUS, FoliageSettings.SAMPLES_PER_RUN, false);
+
+		// Outer shell out to vanilla's particle range: Poplar only, so it fully
+		// replaces the vanilla Poplar particles that the mixin suppresses.
+		if (FoliageSettings.POPLAR_LEAVES_ENABLED && FoliageSettings.POPLAR_SCAN_RADIUS > FoliageSettings.SCAN_RADIUS) {
+			this.scanPass(
+				level,
+				player,
+				FoliageSettings.SCAN_RADIUS,
+				FoliageSettings.POPLAR_SCAN_RADIUS,
+				FoliageSettings.POPLAR_OUTER_SAMPLES_PER_RUN,
+				true
+			);
+		}
+	}
+
+	private void scanPass(
+		final ClientLevel level,
+		final LocalPlayer player,
+		final int minRadius,
+		final int radius,
+		final int samples,
+		final boolean poplarOnly
+	) {
 		final int diameter = radius * 2 + 1;
 		final int radiusSq = radius * radius;
+		final int minRadiusSq = minRadius * minRadius;
 		final int centerX = Mth.floor(player.getX());
 		final int centerY = Mth.floor(player.getY());
 		final int centerZ = Mth.floor(player.getZ());
 		final RandomSource random = level.getRandom();
 
-		for (int i = 0; i < FoliageSettings.SAMPLES_PER_RUN; i++) {
-			int dx = random.nextInt(diameter) - radius;
-			int dy = random.nextInt(diameter) - radius;
-			int dz = random.nextInt(diameter) - radius;
+		for (int i = 0; i < samples; i++) {
+			if (ParticleBudget.isFull()) {
+				return;
+			}
 
-			if (dx * dx + dy * dy + dz * dz > radiusSq) {
+			// Rejection-sample a point inside the sphere / shell. Re-drawing (bounded
+			// to 8 tries) keeps "samples" meaning real in-range positions, instead of
+			// silently discarding about half of them.
+			int dx = 0;
+			int dy = 0;
+			int dz = 0;
+			boolean found = false;
+			for (int attempt = 0; attempt < 8; attempt++) {
+				dx = random.nextInt(diameter) - radius;
+				dy = random.nextInt(diameter) - radius;
+				dz = random.nextInt(diameter) - radius;
+				int distSq = dx * dx + dy * dy + dz * dz;
+				if (distSq <= radiusSq && (minRadius == 0 || distSq > minRadiusSq)) {
+					found = true;
+					break;
+				}
+			}
+			if (!found) {
 				continue;
 			}
 
@@ -95,45 +146,42 @@ public final class LeafScanner {
 			BlockState state = level.getBlockState(this.samplePos);
 			Block block = state.getBlock();
 
-			ParticleType<ColorParticleOption> type;
-			int tint;
+			ColorParticleOption option;
 			float spawnChance;
 
 			if (block == Blocks.SPRUCE_LEAVES) {
-				if (!FoliageSettings.SPRUCE_NEEDLES_ENABLED) {
+				if (poplarOnly || !FoliageSettings.SPRUCE_NEEDLES_ENABLED) {
 					continue;
 				}
-				type = FoliageEnhancerClient.NEEDLE;
 				spawnChance = FoliageSettings.SPAWN_CHANCE;
 				if (FoliageSettings.USE_BLOCK_TINT) {
-					tint = level.getClientLeafTintColor(this.samplePos);
+					int tint = level.getClientLeafTintColor(this.samplePos);
 					if (tint == -1) {
 						tint = FoliageSettings.SPRUCE_FALLBACK_TINT;
 					}
+					// Block tint varies per position, so this path still allocates.
+					option = ColorParticleOption.create(FoliageEnhancerClient.NEEDLE, tint);
 				} else {
-					tint = FoliageSettings.NEEDLE_TINT;
+					option = NEEDLE_OPTION;
 				}
 			} else if (block == Blocks.RED_POPLAR_LEAVES) {
 				if (!FoliageSettings.POPLAR_LEAVES_ENABLED) {
 					continue;
 				}
-				type = FoliageEnhancerClient.POPLAR_LEAF;
 				spawnChance = FoliageSettings.POPLAR_SPAWN_CHANCE;
-				tint = FoliageSettings.RED_POPLAR_TINT;
+				option = RED_POPLAR_OPTION;
 			} else if (block == Blocks.ORANGE_POPLAR_LEAVES) {
 				if (!FoliageSettings.POPLAR_LEAVES_ENABLED) {
 					continue;
 				}
-				type = FoliageEnhancerClient.POPLAR_LEAF;
 				spawnChance = FoliageSettings.POPLAR_SPAWN_CHANCE;
-				tint = FoliageSettings.ORANGE_POPLAR_TINT;
+				option = ORANGE_POPLAR_OPTION;
 			} else if (block == Blocks.YELLOW_POPLAR_LEAVES) {
 				if (!FoliageSettings.POPLAR_LEAVES_ENABLED) {
 					continue;
 				}
-				type = FoliageEnhancerClient.POPLAR_LEAF;
 				spawnChance = FoliageSettings.POPLAR_SPAWN_CHANCE;
-				tint = FoliageSettings.YELLOW_POPLAR_TINT;
+				option = YELLOW_POPLAR_OPTION;
 			} else {
 				continue;
 			}
@@ -152,7 +200,7 @@ public final class LeafScanner {
 
 			this.samplePos.setY(leafY);
 
-			if (type == FoliageEnhancerClient.POPLAR_LEAF) {
+			if (option.getType() == FoliageEnhancerClient.POPLAR_LEAF) {
 				if (ParticleBudget.active() >= (int) (FoliageSettings.PARTICLE_BUDGET * FoliageSettings.POPLAR_BUDGET_SHARE)) {
 					continue;
 				}
@@ -167,7 +215,7 @@ public final class LeafScanner {
 			}
 
 			level.addParticle(
-				ColorParticleOption.create(type, tint),
+				option,
 				this.samplePos.getX() + random.nextDouble(),
 				leafY - 0.05,
 				this.samplePos.getZ() + random.nextDouble(),

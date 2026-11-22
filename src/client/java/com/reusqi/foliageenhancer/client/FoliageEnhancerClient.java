@@ -30,6 +30,7 @@ public class FoliageEnhancerClient implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		FoliageConfig.load();
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "leaf"), LEAF);
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "needle"), NEEDLE);
 		Registry.register(BuiltInRegistries.PARTICLE_TYPE, Identifier.fromNamespaceAndPath(MOD_ID, "poplar_leaf"), POPLAR_LEAF);

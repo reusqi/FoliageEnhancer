@@ -1,5 +1,6 @@
 package com.reusqi.foliageenhancer.client.particle;
 
+import com.reusqi.foliageenhancer.client.FoliageSettings;
 import com.reusqi.foliageenhancer.client.ParticleBudget;
 import com.reusqi.foliageenhancer.client.WindState;
 
@@ -9,6 +10,7 @@ import net.minecraft.client.particle.ParticleProvider;
 import net.minecraft.client.particle.SingleQuadParticle;
 import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
@@ -26,6 +28,9 @@ public class LeafParticle extends SingleQuadParticle {
 	private final double driftDirectionZ;
 	private final float driftPhaseStep;
 	private float driftPhase;
+	private boolean landed;
+	private final BlockPos.MutableBlockPos shelterPos = new BlockPos.MutableBlockPos();
+	private float windFactor = 1.0F;
 
 	LeafParticle(
 		final ClientLevel level,
@@ -58,7 +63,8 @@ public class LeafParticle extends SingleQuadParticle {
 
 	@Override
 	protected SingleQuadParticle.Layer getLayer() {
-		return SingleQuadParticle.Layer.OPAQUE;
+		// TRANSLUCENT so the alpha fade below is actually rendered.
+		return SingleQuadParticle.Layer.TRANSLUCENT;
 	}
 
 	@Override
@@ -81,13 +87,30 @@ public class LeafParticle extends SingleQuadParticle {
 			return;
 		}
 
+		// On first ground contact, shorten the remaining life to one fade so the
+		// camera-facing quad does not stand upright on the ground for seconds.
+		if (this.onGround && !this.landed) {
+			this.landed = true;
+			this.lifetime = Math.min(this.lifetime, this.age + this.profile.fadeTicks());
+		}
+
+		final int remaining = this.lifetime - this.age;
+		final int fade = this.profile.fadeTicks();
+		this.setAlpha(fade > 0 && remaining < fade ? (float) remaining / fade : 1.0F);
+
 		if (!this.onGround) {
 			this.driftPhase += this.driftPhaseStep;
 			double drift = Mth.sin(this.driftPhase) * this.profile.driftSpeed();
 			this.xd = this.driftDirectionX * drift;
 			this.zd = this.driftDirectionZ * drift;
-			this.xd += WindState.windX * this.profile.windResponse();
-			this.zd += WindState.windZ * this.profile.windResponse();
+			// Re-check shelter every few ticks (staggered by spawn age) rather than per tick.
+			if (this.age % FoliageSettings.SHELTER_CHECK_INTERVAL_TICKS == 1) {
+				this.shelterPos.set(this.x, this.y, this.z);
+				this.windFactor = this.level.canSeeSky(this.shelterPos) ? 1.0F : FoliageSettings.SHELTERED_WIND_FACTOR;
+			}
+			final float wind = this.profile.windResponse() * this.windFactor;
+			this.xd += WindState.windX * wind;
+			this.zd += WindState.windZ * wind;
 			this.oRoll = this.roll;
 			this.roll += this.rollSpeed;
 		} else {

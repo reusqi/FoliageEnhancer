@@ -13,6 +13,7 @@ package com.reusqi.foliageenhancer.client.particle;
  * @param driftPeriodTicks ticks for one full back-and-forth drift cycle (randomised per particle)
  * @param lifetime        particle lifetime in ticks
  * @param windResponse    fraction of shared wind added to horizontal velocity each tick
+ * @param fadeTicks       ticks spent fading out at end of life, and after landing on the ground
  */
 public record ParticleProfile(
 	float size,
@@ -23,7 +24,8 @@ public record ParticleProfile(
 	float driftSpeed,
 	int driftPeriodTicks,
 	int lifetime,
-	float windResponse
+	float windResponse,
+	int fadeTicks
 ) {
 	/** Slow, wide leaf used by the hand-spawnable leaf particle. */
 	public static final ParticleProfile LEAF = new ParticleProfile(
@@ -35,7 +37,8 @@ public record ParticleProfile(
 		0.012F,
 		260,
 		220,
-		1.0F
+		1.0F,
+		20
 	);
 
 	/** Smaller, slightly faster needle with less rotation. */
@@ -48,7 +51,8 @@ public record ParticleProfile(
 		0.008F,
 		180,
 		160,
-		0.6F
+		0.6F,
+		15
 	);
 
 	/** Slower-falling, wider-drifting tinted poplar leaf. */
@@ -61,6 +65,7 @@ public record ParticleProfile(
 		0.018F,
 		340,
 		260,
-		1.0F
+		1.0F,
+		25
 	);
 }

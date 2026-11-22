@@ -14,7 +14,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * Suppresses vanilla Poplar falling-leaf particles so our own POPLAR_LEAF
  * particles are the only ones that appear for Poplar trees. Only active when
- * FoliageSettings.REPLACE_VANILLA_POPLAR_PARTICLES is true.
+ * the master switch and Poplar Leaves are both on. The scanner covers
+ * vanilla's full 32-block particle range for Poplar (POPLAR_SCAN_RADIUS).
  */
 @Mixin(ParticleEngine.class)
 public class VanillaPoplarParticleMixin {
@@ -29,7 +30,9 @@ public class VanillaPoplarParticleMixin {
 		final double za,
 		final CallbackInfoReturnable<Particle> cir
 	) {
-		if (!FoliageSettings.REPLACE_VANILLA_POPLAR_PARTICLES) {
+		// Hide vanilla Poplar particles only while our own Poplar leaves are
+		// actually spawning, so Poplar trees always have exactly one set.
+		if (!FoliageSettings.ENABLED || !FoliageSettings.POPLAR_LEAVES_ENABLED) {
 			return;
 		}
 

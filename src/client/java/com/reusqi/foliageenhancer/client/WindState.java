@@ -99,7 +99,7 @@ public final class WindState {
 		targetZ = 0.0F;
 		ticksSinceChange = 0;
 		changeInterval = FoliageSettings.WIND_CHANGE_INTERVAL_TICKS;
-		gustIntervalTicks = 0;
+		gustIntervalTicks = 400;
 		gustTicksLeft = 0;
 	}
 }
