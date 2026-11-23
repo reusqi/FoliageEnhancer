@@ -59,6 +59,9 @@ public class LeafParticle extends SingleQuadParticle {
 		this.driftPhaseStep = Mth.TWO_PI / driftPeriod;
 
 		ParticleBudget.increment();
+		if (this.profile.ambient()) {
+			ParticleBudget.incrementAmbient();
+		}
 	}
 
 	@Override
@@ -71,6 +74,9 @@ public class LeafParticle extends SingleQuadParticle {
 	public void remove() {
 		if (!this.removed) {
 			ParticleBudget.decrement();
+			if (this.profile.ambient()) {
+				ParticleBudget.decrementAmbient();
+			}
 		}
 
 		super.remove();
@@ -207,6 +213,42 @@ public class LeafParticle extends SingleQuadParticle {
 			}
 
 			LeafParticle particle = new LeafParticle(level, x, y, z, this.sprites.get(random), ParticleProfile.POPLAR);
+			particle.setColor(options.getRed(), options.getGreen(), options.getBlue());
+			return particle;
+		}
+	}
+
+	/**
+	 * Generic provider for colour-carrying leaf types: one sprite picked at
+	 * random from the type's variants, physics from the given profile, colour
+	 * from the spawn option.
+	 */
+	public static final class TintedProvider implements ParticleProvider<ColorParticleOption> {
+		private final SpriteSet sprites;
+		private final ParticleProfile profile;
+
+		public TintedProvider(final SpriteSet sprites, final ParticleProfile profile) {
+			this.sprites = sprites;
+			this.profile = profile;
+		}
+
+		@Override
+		public Particle createParticle(
+			final ColorParticleOption options,
+			final ClientLevel level,
+			final double x,
+			final double y,
+			final double z,
+			final double xAux,
+			final double yAux,
+			final double zAux,
+			final RandomSource random
+		) {
+			if (ParticleBudget.isFull()) {
+				return null;
+			}
+
+			LeafParticle particle = new LeafParticle(level, x, y, z, this.sprites.get(random), this.profile);
 			particle.setColor(options.getRed(), options.getGreen(), options.getBlue());
 			return particle;
 		}

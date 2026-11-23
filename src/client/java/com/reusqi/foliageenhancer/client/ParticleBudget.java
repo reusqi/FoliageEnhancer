@@ -6,6 +6,8 @@ package com.reusqi.foliageenhancer.client;
  */
 public final class ParticleBudget {
 	private static int active;
+	/** Ambient motes only (pollen), so their share is measured apart from leaves. */
+	private static int ambient;
 
 	private ParticleBudget() {
 	}
@@ -26,6 +28,21 @@ public final class ParticleBudget {
 
 	public static void reset() {
 		active = 0;
+		ambient = 0;
+	}
+
+	public static void incrementAmbient() {
+		ambient++;
+	}
+
+	public static void decrementAmbient() {
+		if (ambient > 0) {
+			ambient--;
+		}
+	}
+
+	public static int ambient() {
+		return ambient;
 	}
 
 	public static int active() {

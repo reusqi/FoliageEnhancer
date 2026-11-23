@@ -9,6 +9,8 @@ import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -34,6 +36,7 @@ public final class LeafScanner {
 
 	private final BlockPos.MutableBlockPos samplePos = new BlockPos.MutableBlockPos();
 	private ClientLevel lastLevel;
+	private boolean pollenActive;
 	private int ticksSinceScan;
 	private int debugTicks;
 
@@ -74,12 +77,25 @@ public final class LeafScanner {
 			return;
 		}
 
+		// Pollen: decided once per scan from the player's surroundings, not per
+		// sample. Only in a Flower Forest, in daylight, when it isn't raining.
+		this.pollenActive = FoliageSettings.POLLEN_ENABLED
+			&& level.isBrightOutside()
+			&& !level.isRaining()
+			&& level.getBiome(player.blockPosition()).is(Biomes.FLOWER_FOREST);
+
 		// Inner sphere: every supported leaf type.
 		this.scanPass(level, player, 0, FoliageSettings.SCAN_RADIUS, FoliageSettings.SAMPLES_PER_RUN, false);
 
-		// Outer shell out to vanilla's particle range: Poplar only, so it fully
-		// replaces the vanilla Poplar particles that the mixin suppresses.
-		if (FoliageSettings.POPLAR_LEAVES_ENABLED && FoliageSettings.POPLAR_SCAN_RADIUS > FoliageSettings.SCAN_RADIUS) {
+		// Outer shell out to vanilla's particle range: only the leaf types whose
+		// vanilla particles the mixin suppresses (Poplar, oak, birch, dark oak).
+		final boolean anyReplaced = FoliageSettings.POPLAR_LEAVES_ENABLED
+			|| FoliageSettings.CHERRY_PETALS_ENABLED
+			|| FoliageSettings.PALE_OAK_LEAVES_ENABLED
+			|| FoliageSettings.OAK_LEAVES_ENABLED
+			|| FoliageSettings.BIRCH_LEAVES_ENABLED
+			|| FoliageSettings.DARK_OAK_LEAVES_ENABLED;
+		if (anyReplaced && FoliageSettings.POPLAR_SCAN_RADIUS > FoliageSettings.SCAN_RADIUS) {
 			this.scanPass(
 				level,
 				player,
@@ -97,7 +113,7 @@ public final class LeafScanner {
 		final int minRadius,
 		final int radius,
 		final int samples,
-		final boolean poplarOnly
+		final boolean replacedOnly
 	) {
 		final int diameter = radius * 2 + 1;
 		final int radiusSq = radius * radius;
@@ -150,7 +166,7 @@ public final class LeafScanner {
 			float spawnChance;
 
 			if (block == Blocks.SPRUCE_LEAVES) {
-				if (poplarOnly || !FoliageSettings.SPRUCE_NEEDLES_ENABLED) {
+				if (replacedOnly || !FoliageSettings.SPRUCE_NEEDLES_ENABLED) {
 					continue;
 				}
 				spawnChance = FoliageSettings.SPAWN_CHANCE;
@@ -182,6 +198,47 @@ public final class LeafScanner {
 				}
 				spawnChance = FoliageSettings.POPLAR_SPAWN_CHANCE;
 				option = YELLOW_POPLAR_OPTION;
+			} else if (block == Blocks.PALE_OAK_LEAVES) {
+				if (!FoliageSettings.PALE_OAK_LEAVES_ENABLED) {
+					continue;
+				}
+				spawnChance = FoliageSettings.PALE_OAK_SPAWN_CHANCE;
+				option = ColorParticleOption.create(FoliageEnhancerClient.PALE_OAK_LEAF, LeafColours.paleOak(random));
+			} else if (block == Blocks.CHERRY_LEAVES) {
+				if (!FoliageSettings.CHERRY_PETALS_ENABLED) {
+					continue;
+				}
+				spawnChance = FoliageSettings.CHERRY_SPAWN_CHANCE;
+				option = ColorParticleOption.create(FoliageEnhancerClient.CHERRY_PETAL, LeafColours.cherry(random));
+			} else if (isEnabledBroadleaf(block)) {
+				spawnChance = FoliageSettings.BROADLEAF_SPAWN_CHANCE;
+				// Biome-blended tint like vanilla's TINTED_LEAVES, then varied per leaf.
+				final int biomeTint = level.getClientLeafTintColor(this.samplePos);
+				if (block == Blocks.OAK_LEAVES) {
+					option = ColorParticleOption.create(FoliageEnhancerClient.OAK_LEAF, LeafColours.oak(biomeTint, random));
+				} else if (block == Blocks.BIRCH_LEAVES) {
+					option = ColorParticleOption.create(FoliageEnhancerClient.BIRCH_LEAF, LeafColours.birch(biomeTint, random));
+				} else {
+					option = ColorParticleOption.create(FoliageEnhancerClient.DARK_OAK_LEAF, LeafColours.darkOak(biomeTint, random));
+				}
+			} else if (this.pollenActive && !replacedOnly && state.is(BlockTags.SMALL_FLOWERS)) {
+				if (ParticleBudget.ambient() >= (int) (FoliageSettings.PARTICLE_BUDGET * FoliageSettings.POLLEN_BUDGET_SHARE)) {
+					continue;
+				}
+				if (random.nextFloat() >= FoliageSettings.POLLEN_SPAWN_CHANCE) {
+					continue;
+				}
+				final int[] colours = FoliageSettings.POLLEN_COLOURS;
+				level.addParticle(
+					ColorParticleOption.create(FoliageEnhancerClient.POLLEN, colours[random.nextInt(colours.length)]),
+					this.samplePos.getX() + random.nextDouble(),
+					this.samplePos.getY() + FoliageSettings.POLLEN_HEIGHT_MIN + random.nextFloat() * FoliageSettings.POLLEN_HEIGHT_RANGE,
+					this.samplePos.getZ() + random.nextDouble(),
+					0.0,
+					0.0,
+					0.0
+				);
+				continue;
 			} else {
 				continue;
 			}
@@ -200,7 +257,7 @@ public final class LeafScanner {
 
 			this.samplePos.setY(leafY);
 
-			if (option.getType() == FoliageEnhancerClient.POPLAR_LEAF) {
+			if (option.getType() != FoliageEnhancerClient.NEEDLE) {
 				if (ParticleBudget.active() >= (int) (FoliageSettings.PARTICLE_BUDGET * FoliageSettings.POPLAR_BUDGET_SHARE)) {
 					continue;
 				}
@@ -224,5 +281,12 @@ public final class LeafScanner {
 				0.0
 			);
 		}
+	}
+
+	/** True when the block is oak / birch / dark oak leaves and that type is switched on. */
+	public static boolean isEnabledBroadleaf(final Block block) {
+		return block == Blocks.OAK_LEAVES && FoliageSettings.OAK_LEAVES_ENABLED
+			|| block == Blocks.BIRCH_LEAVES && FoliageSettings.BIRCH_LEAVES_ENABLED
+			|| block == Blocks.DARK_OAK_LEAVES && FoliageSettings.DARK_OAK_LEAVES_ENABLED;
 	}
 }

@@ -26,5 +26,17 @@
 	"foliageenhancer.options.particle_budget.tooltip": "Most leaves this mod will have on screen at once. Only editable with the Custom preset.",
 	"foliageenhancer.options.particle_range.value": "Range: %s blocks",
 	"foliageenhancer.options.particle_range.tooltip": "How far from you leaves can spawn. Only editable with the Custom preset.",
-	"foliageenhancer.options.button": "Foliage..."
+	"foliageenhancer.options.button": "Foliage...",
+	"foliageenhancer.options.oak_leaves": "Oak Leaves",
+	"foliageenhancer.options.oak_leaves.tooltip": "Oak leaves in the biome's green, with the odd gold or russet leaf already turning. Replaces vanilla's oak leaf particles; turn off to get vanilla's back.",
+	"foliageenhancer.options.birch_leaves": "Birch Leaves",
+	"foliageenhancer.options.birch_leaves.tooltip": "Small, fluttering birch leaves, with plenty of butter-yellow ones mixed in. Replaces vanilla's birch leaf particles; turn off to get vanilla's back.",
+	"foliageenhancer.options.dark_oak_leaves": "Dark Oak Leaves",
+	"foliageenhancer.options.dark_oak_leaves.tooltip": "Large, deep-green dark oak leaves with the occasional dry brown one. Replaces vanilla's dark oak leaf particles; turn off to get vanilla's back.",
+	"foliageenhancer.options.cherry_petals": "Cherry Petals",
+	"foliageenhancer.options.cherry_petals.tooltip": "Soft pink petals and the occasional whole blossom tumble on the wind from cherry trees. Replaces vanilla's cherry particles; turn off to get vanilla's back.",
+	"foliageenhancer.options.pollen": "Pollen",
+	"foliageenhancer.options.pollen.tooltip": "Golden motes of pollen drift lazily above the flowers of Flower Forests on clear days.",
+	"foliageenhancer.options.pale_oak_leaves": "Pale Oak Leaves",
+	"foliageenhancer.options.pale_oak_leaves.tooltip": "Washed-out grey leaves that turn slowly as they fall from pale oaks. Replaces vanilla's pale oak particles; turn off to get vanilla's back."
 }

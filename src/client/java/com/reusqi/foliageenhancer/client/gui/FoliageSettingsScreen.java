@@ -47,6 +47,18 @@ public class FoliageSettingsScreen extends OptionsSubScreen {
 			toggle("spruce_needles", FoliageConfig.spruceNeedles, v -> FoliageConfig.spruceNeedles = v),
 			toggle("poplar_leaves", FoliageConfig.poplarLeaves, v -> FoliageConfig.poplarLeaves = v)
 		);
+		this.list.addSmall(
+			toggle("oak_leaves", FoliageConfig.oakLeaves, v -> FoliageConfig.oakLeaves = v),
+			toggle("birch_leaves", FoliageConfig.birchLeaves, v -> FoliageConfig.birchLeaves = v)
+		);
+		this.list.addSmall(
+			toggle("dark_oak_leaves", FoliageConfig.darkOakLeaves, v -> FoliageConfig.darkOakLeaves = v),
+			toggle("cherry_petals", FoliageConfig.cherryPetals, v -> FoliageConfig.cherryPetals = v)
+		);
+		this.list.addSmall(
+			toggle("pale_oak_leaves", FoliageConfig.paleOakLeaves, v -> FoliageConfig.paleOakLeaves = v),
+			toggle("pollen", FoliageConfig.pollen, v -> FoliageConfig.pollen = v)
+		);
 
 		this.list.addHeader(Component.translatable(KEY + "header.quality"));
 		final CycleButton<FoliageConfig.Preset> presetButton = CycleButton

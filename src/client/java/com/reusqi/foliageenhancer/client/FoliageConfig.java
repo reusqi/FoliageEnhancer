@@ -54,6 +54,12 @@ public final class FoliageConfig {
 	public static boolean enabled = true;
 	public static boolean spruceNeedles = true;
 	public static boolean poplarLeaves = true;
+	public static boolean oakLeaves = true;
+	public static boolean birchLeaves = true;
+	public static boolean darkOakLeaves = true;
+	public static boolean cherryPetals = true;
+	public static boolean pollen = true;
+	public static boolean paleOakLeaves = true;
 	public static boolean wind = true;
 	public static boolean debug = false;
 	public static Preset preset = Preset.BALANCED;
@@ -86,6 +92,12 @@ public final class FoliageConfig {
 		enabled = bool(props, "enabled", enabled);
 		spruceNeedles = bool(props, "spruce_needles", spruceNeedles);
 		poplarLeaves = bool(props, "poplar_leaves", poplarLeaves);
+		oakLeaves = bool(props, "oak_leaves", oakLeaves);
+		birchLeaves = bool(props, "birch_leaves", birchLeaves);
+		darkOakLeaves = bool(props, "dark_oak_leaves", darkOakLeaves);
+		cherryPetals = bool(props, "cherry_petals", cherryPetals);
+		pollen = bool(props, "pollen", pollen);
+		paleOakLeaves = bool(props, "pale_oak_leaves", paleOakLeaves);
 		wind = bool(props, "wind", wind);
 		debug = bool(props, "debug", debug);
 		preset = presetOf(props.getProperty("preset"), preset);
@@ -104,6 +116,12 @@ public final class FoliageConfig {
 		props.setProperty("enabled", Boolean.toString(enabled));
 		props.setProperty("spruce_needles", Boolean.toString(spruceNeedles));
 		props.setProperty("poplar_leaves", Boolean.toString(poplarLeaves));
+		props.setProperty("oak_leaves", Boolean.toString(oakLeaves));
+		props.setProperty("birch_leaves", Boolean.toString(birchLeaves));
+		props.setProperty("dark_oak_leaves", Boolean.toString(darkOakLeaves));
+		props.setProperty("cherry_petals", Boolean.toString(cherryPetals));
+		props.setProperty("pollen", Boolean.toString(pollen));
+		props.setProperty("pale_oak_leaves", Boolean.toString(paleOakLeaves));
 		props.setProperty("wind", Boolean.toString(wind));
 		props.setProperty("debug", Boolean.toString(debug));
 		props.setProperty("preset", preset.name().toLowerCase(Locale.ROOT));
@@ -135,6 +153,12 @@ public final class FoliageConfig {
 		FoliageSettings.ENABLED = enabled;
 		FoliageSettings.SPRUCE_NEEDLES_ENABLED = spruceNeedles;
 		FoliageSettings.POPLAR_LEAVES_ENABLED = poplarLeaves;
+		FoliageSettings.OAK_LEAVES_ENABLED = oakLeaves;
+		FoliageSettings.BIRCH_LEAVES_ENABLED = birchLeaves;
+		FoliageSettings.DARK_OAK_LEAVES_ENABLED = darkOakLeaves;
+		FoliageSettings.CHERRY_PETALS_ENABLED = cherryPetals;
+		FoliageSettings.POLLEN_ENABLED = pollen;
+		FoliageSettings.PALE_OAK_LEAVES_ENABLED = paleOakLeaves;
 		FoliageSettings.WIND_ENABLED = wind;
 		FoliageSettings.DEBUG = debug;
 

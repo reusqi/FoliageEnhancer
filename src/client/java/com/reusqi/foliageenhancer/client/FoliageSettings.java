@@ -52,10 +52,97 @@ public final class FoliageSettings {
 	 */
 	public static boolean POPLAR_LEAVES_ENABLED = true;
 
+	/** Our oak leaves (biome-tinted), replacing vanilla's oak leaf particles. */
+	public static boolean OAK_LEAVES_ENABLED = true;
+
+	/** Our birch leaves (biome-tinted), replacing vanilla's birch leaf particles. */
+	public static boolean BIRCH_LEAVES_ENABLED = true;
+
+	/** Our dark oak leaves (biome-tinted), replacing vanilla's dark oak leaf particles. */
+	public static boolean DARK_OAK_LEAVES_ENABLED = true;
+
+	/** Our cherry petals, replacing vanilla's cherry leaf particles. */
+	public static boolean CHERRY_PETALS_ENABLED = true;
+
+	/** Pollen motes drifting over flowers in Flower Forests, on clear days. */
+	public static boolean POLLEN_ENABLED = true;
+
+	/** Chance to spawn pollen once a small flower is found in a Flower Forest. */
+	public static final float POLLEN_SPAWN_CHANCE = 0.35F;
+
+	/** Our pale oak leaves, replacing vanilla's pale oak leaf particles. */
+	public static boolean PALE_OAK_LEAVES_ENABLED = true;
+
+	/** Vanilla pale oak sheds 2x as often as oak, so a little above oak's chance. */
+	public static final float PALE_OAK_SPAWN_CHANCE = 0.2F;
+
+	/** Washed-out greys with a faint green-beige, matching the biome's colourless canopy. */
+	public static final int[] PALE_OAK_COLOURS = {0xFFD4D8CC, 0xFFC5CABB, 0xFFE2E4DA, 0xFFB8B5A6};
+
+	/** Most pollen motes alive at once, as a share of the cap (counted separately from leaves). */
+	public static final float POLLEN_BUDGET_SHARE = 0.25F;
+
+	/** Pollen appears this many blocks above the flower (min..min+range). */
+	public static final float POLLEN_HEIGHT_MIN = 0.4F;
+	public static final float POLLEN_HEIGHT_RANGE = 1.4F;
+
+	/** Warm motes: mostly golden, some cream, a few pale green. */
+	public static final int[] POLLEN_COLOURS = {0xFFF6D55C, 0xFFF9E79A, 0xFFFFF6D8, 0xFFE8C547, 0xFFD9E8A0};
+
+	/** Chance to spawn once a valid oak / birch / dark oak leaf block is found (P). */
+	public static final float BROADLEAF_SPAWN_CHANCE = 0.15F;
+
+	/** Cherry groves shed far more than other trees (vanilla: 10x oak). */
+	public static final float CHERRY_SPAWN_CHANCE = 0.9F;
+
+	// ---- colour palette -------------------------------------------------
+	// Oak / birch / dark oak textures are white, so all colour comes from here.
+	// Each leaf starts from the biome tint (like vanilla) and is then varied
+	// so a canopy never sheds identical copies.
+
+	/** +/- brightness variation applied to every tinted leaf (0.10 = +/-10%). */
+	public static final float LEAF_BRIGHTNESS_JITTER = 0.10F;
+
+	/** +/- per-channel hue wobble, keeps greens from looking flat. */
+	public static final float LEAF_HUE_JITTER = 0.05F;
+
+	/** Fallback when getClientLeafTintColor returns -1. */
+	public static final int OAK_FALLBACK_TINT = 0xFF48B518;
+	public static final int BIRCH_FALLBACK_TINT = 0xFF80A755;
+	public static final int DARK_OAK_FALLBACK_TINT = 0xFF3F7A1E;
+
+	/** Share of oak leaves that are already turning: gold or russet. */
+	public static final float OAK_TURNING_CHANCE = 0.12F;
+	public static final int[] OAK_TURNING_COLOURS = {0xFFD9A43A, 0xFFC1652B, 0xFFB38B2E};
+
+	/** Birch turns butter-yellow early, so a larger share of its leaves are gold. */
+	public static final float BIRCH_TURNING_CHANCE = 0.20F;
+	public static final int[] BIRCH_TURNING_COLOURS = {0xFFE9C94A, 0xFFF0DA6A};
+
+	/** Dark oak sheds the odd dry brown leaf from its dense canopy. */
+	public static final float DARK_OAK_TURNING_CHANCE = 0.08F;
+	public static final int[] DARK_OAK_TURNING_COLOURS = {0xFF7A5230, 0xFF94672F};
+
+	/** How far a turning leaf blends from green to its autumn colour (min..max). */
+	public static final float TURNING_BLEND_MIN = 0.55F;
+	public static final float TURNING_BLEND_MAX = 0.90F;
+
+	/**
+	 * Cherry textures are already pink, so this is a multiplier: mostly white
+	 * (true colour) with a soft brightness wobble and the occasional paler petal.
+	 */
+	public static final float CHERRY_BRIGHTNESS_JITTER = 0.06F;
+	public static final float CHERRY_PALE_CHANCE = 0.15F;
+	public static final int CHERRY_PALE_TINT = 0xFFFFF4F7;
+
 	/** Chance to spawn once a valid poplar leaf block is found (P). */
 	public static final float POPLAR_SPAWN_CHANCE = 0.6F;
 
-	/** Poplar may not spawn when active count is at or above this share of the cap. */
+	/**
+	 * Poplar and broadleaf (oak / birch / dark oak) leaves may not spawn when
+	 * the active count is at or above this share of the cap, leaving room for
+	 * needles.
+	 */
 	public static final float POPLAR_BUDGET_SHARE = 0.7F;
 
 	/** Tint for red poplar leaves. */
@@ -80,13 +167,14 @@ public final class FoliageSettings {
 	public static int SCAN_RADIUS = 16;
 
 	/**
-	 * Outer scan radius for Poplar only. 32 matches vanilla's particle range
+	 * Outer scan radius for the leaf types we replace vanilla particles for
+	 * (Poplar, oak, birch, dark oak). 32 matches vanilla's particle range
 	 * (ClientLevel drops particles further than 32 blocks from the camera).
 	 */
 	public static int POPLAR_SCAN_RADIUS = 32;
 
 	/**
-	 * Extra Poplar-only samples per run in the shell between SCAN_RADIUS and
+	 * Extra samples per run, for replaced leaf types only, in the shell between SCAN_RADIUS and
 	 * POPLAR_SCAN_RADIUS. The shell is ~7x the inner volume, so 7 x 48 keeps
 	 * the same sample density as the inner sphere.
 	 */
