@@ -22,6 +22,40 @@ public final class FoliageSettings {
 	/** Fraction of wind still felt by a particle that cannot see the sky (0 = none). */
 	public static final float SHELTERED_WIND_FACTOR = 0.15F;
 
+	// ---- terrain-aware wind --------------------------------------------
+	// Final wind = breeze x gust x terrain. Terrain = biome factor, reduced
+	// further by how much canopy the scanner actually finds around you.
+
+	/** Open, exposed ground: beaches, oceans, mountains, windswept hills. */
+	public static final float WIND_EXPOSED = 1.5F;
+
+	/** Open grassland: plains, meadows, savanna, badlands. */
+	public static final float WIND_OPEN = 1.3F;
+
+	/** Ordinary forests and taiga. */
+	public static final float WIND_FOREST = 0.75F;
+
+	/** Jungle. */
+	public static final float WIND_JUNGLE = 0.55F;
+
+	/** Dark Forest and Pale Garden: dense, still canopies. */
+	public static final float WIND_DENSE = 0.45F;
+
+	/** Share of sampled blocks that are leaves at which canopy damping is full. */
+	public static final float CANOPY_FULL_FRACTION = 0.15F;
+
+	/** Most the local canopy can cut the wind (0.5 = down to half). */
+	public static final float CANOPY_MAX_DAMPING = 0.5F;
+
+	/** Per-tick smoothing toward the terrain target, so walking out of a forest ramps up over ~5 s. */
+	public static final float TERRAIN_SMOOTHING = 0.01F;
+
+	/** Extra wind at full rain (0.4 = +40%). Uses vanilla's smoothly fading rain level. */
+	public static final float WIND_RAIN_BOOST = 0.4F;
+
+	/** Further extra wind at full thunder, on top of rain. */
+	public static final float WIND_THUNDER_BOOST = 0.5F;
+
 	/** Maximum horizontal push per tick from wind. */
 	public static final float WIND_STRENGTH = 0.04F;
 

@@ -23,6 +23,10 @@ public final class WindState {
 	private static float targetX;
 	private static float targetZ;
 
+	/** Smoothed terrain multiplier and the value it eases toward. */
+	private static float terrain = 1.0F;
+	private static float terrainTarget = 1.0F;
+
 	private static int ticksSinceChange;
 	private static int changeInterval;
 
@@ -68,9 +72,15 @@ public final class WindState {
 					+ FoliageSettings.GUST_MIN_INTERVAL_TICKS;
 		}
 
+		terrain += (terrainTarget - terrain) * FoliageSettings.TERRAIN_SMOOTHING;
+
 		final float gMult = 1.0F + (FoliageSettings.GUST_MULTIPLIER - 1.0F) * intensity;
-		windX = breezeX * gMult;
-		windZ = breezeZ * gMult;
+		// Vanilla's rain/thunder levels already ease in and out over several seconds.
+		final float weather = 1.0F
+			+ FoliageSettings.WIND_RAIN_BOOST * level.getRainLevel(1.0F)
+			+ FoliageSettings.WIND_THUNDER_BOOST * level.getThunderLevel(1.0F);
+		windX = breezeX * gMult * terrain * weather;
+		windZ = breezeZ * gMult * terrain * weather;
 	}
 
 	private static float gustIntensity(final int remaining) {
@@ -90,7 +100,18 @@ public final class WindState {
 		targetZ = Mth.sin(angle) * FoliageSettings.WIND_STRENGTH;
 	}
 
+	/** Set by the scanner from the player's surroundings; eased toward each tick. */
+	public static void setTerrainTarget(final float target) {
+		terrainTarget = target;
+	}
+
+	public static float terrain() {
+		return terrain;
+	}
+
 	public static void reset() {
+		terrain = 1.0F;
+		terrainTarget = 1.0F;
 		windX = 0.0F;
 		windZ = 0.0F;
 		breezeX = 0.0F;

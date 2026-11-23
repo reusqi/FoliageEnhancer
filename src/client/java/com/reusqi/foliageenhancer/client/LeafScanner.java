@@ -9,7 +9,10 @@ import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.core.Holder;
+import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -37,6 +40,9 @@ public final class LeafScanner {
 	private final BlockPos.MutableBlockPos samplePos = new BlockPos.MutableBlockPos();
 	private ClientLevel lastLevel;
 	private boolean pollenActive;
+	/** Loaded inner-sphere samples and how many were leaves, for canopy density. */
+	private int canopySamples;
+	private int canopyLeaves;
 	private int ticksSinceScan;
 	private int debugTicks;
 
@@ -77,15 +83,20 @@ public final class LeafScanner {
 			return;
 		}
 
+		final Holder<Biome> biome = level.getBiome(player.blockPosition());
+
 		// Pollen: decided once per scan from the player's surroundings, not per
 		// sample. Only in a Flower Forest, in daylight, when it isn't raining.
 		this.pollenActive = FoliageSettings.POLLEN_ENABLED
 			&& level.isBrightOutside()
 			&& !level.isRaining()
-			&& level.getBiome(player.blockPosition()).is(Biomes.FLOWER_FOREST);
+			&& biome.is(Biomes.FLOWER_FOREST);
 
-		// Inner sphere: every supported leaf type.
+		// Inner sphere: every supported leaf type. Also measures canopy density.
+		this.canopySamples = 0;
+		this.canopyLeaves = 0;
 		this.scanPass(level, player, 0, FoliageSettings.SCAN_RADIUS, FoliageSettings.SAMPLES_PER_RUN, false);
+		WindState.setTerrainTarget(this.terrainWind(biome));
 
 		// Outer shell out to vanilla's particle range: only the leaf types whose
 		// vanilla particles the mixin suppresses (Poplar, oak, birch, dark oak).
@@ -161,6 +172,13 @@ public final class LeafScanner {
 
 			BlockState state = level.getBlockState(this.samplePos);
 			Block block = state.getBlock();
+
+			if (minRadius == 0) {
+				this.canopySamples++;
+				if (state.is(BlockTags.LEAVES)) {
+					this.canopyLeaves++;
+				}
+			}
 
 			ColorParticleOption option;
 			float spawnChance;
@@ -288,5 +306,32 @@ public final class LeafScanner {
 		return block == Blocks.OAK_LEAVES && FoliageSettings.OAK_LEAVES_ENABLED
 			|| block == Blocks.BIRCH_LEAVES && FoliageSettings.BIRCH_LEAVES_ENABLED
 			|| block == Blocks.DARK_OAK_LEAVES && FoliageSettings.DARK_OAK_LEAVES_ENABLED;
+	}
+
+	/** Biome factor, then damped by the canopy the scanner actually found around the player. */
+	private float terrainWind(final Holder<Biome> biome) {
+		final float base;
+		if (biome.is(Biomes.DARK_FOREST) || biome.is(Biomes.PALE_GARDEN)) {
+			base = FoliageSettings.WIND_DENSE;
+		} else if (biome.is(BiomeTags.IS_JUNGLE)) {
+			base = FoliageSettings.WIND_JUNGLE;
+		} else if (biome.is(BiomeTags.IS_FOREST) || biome.is(BiomeTags.IS_TAIGA)) {
+			base = FoliageSettings.WIND_FOREST;
+		} else if (biome.is(BiomeTags.IS_BEACH) || biome.is(BiomeTags.IS_OCEAN) || biome.is(BiomeTags.IS_MOUNTAIN)
+			|| biome.is(BiomeTags.IS_HILL) || biome.is(Biomes.WINDSWEPT_HILLS) || biome.is(Biomes.STONY_SHORE)) {
+			base = FoliageSettings.WIND_EXPOSED;
+		} else if (biome.is(Biomes.PLAINS) || biome.is(Biomes.SUNFLOWER_PLAINS) || biome.is(Biomes.SNOWY_PLAINS)
+			|| biome.is(Biomes.MEADOW) || biome.is(BiomeTags.IS_SAVANNA) || biome.is(BiomeTags.IS_BADLANDS)) {
+			base = FoliageSettings.WIND_OPEN;
+		} else {
+			base = 1.0F;
+		}
+
+		if (this.canopySamples == 0) {
+			return base;
+		}
+		final float fraction = (float) this.canopyLeaves / this.canopySamples;
+		final float canopy = Math.min(1.0F, fraction / FoliageSettings.CANOPY_FULL_FRACTION);
+		return base * (1.0F - FoliageSettings.CANOPY_MAX_DAMPING * canopy);
 	}
 }

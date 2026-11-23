@@ -13,6 +13,9 @@
 	"entrypoints": {
 		"client": [
 			"com.reusqi.foliageenhancer.client.FoliageEnhancerClient"
+		],
+		"modmenu": [
+			"com.reusqi.foliageenhancer.client.compat.ModMenuIntegration"
 		]
 	},
 	"mixins": [
@@ -26,5 +29,8 @@
 		"minecraft": "~26.4-",
 		"java": ">=25",
 		"fabric-api": "*"
+	},
+	"suggests": {
+		"modmenu": "*"
 	}
 }
