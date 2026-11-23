@@ -5,29 +5,23 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.particles.ColorParticleOption;
-import net.minecraft.util.Mth;
-import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.core.Holder;
+import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.tags.BiomeTags;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-
 /**
- * Randomly samples blocks around the player and spawns needle particles from
- * spruce leaves. Runs on the client tick thread only.
+ * Randomly samples blocks around the player and spawns leaf, needle, petal
+ * and pollen particles. Runs on the client tick thread only.
  */
 public final class LeafScanner {
-	private static final Logger LOGGER = LoggerFactory.getLogger(FoliageEnhancerClient.MOD_ID);
-
-	// Fixed-colour spawn options are immutable, so build them once instead of per spawn.
 	private static final ColorParticleOption NEEDLE_OPTION =
 		ColorParticleOption.create(FoliageEnhancerClient.NEEDLE, FoliageSettings.NEEDLE_TINT);
 	private static final ColorParticleOption RED_POPLAR_OPTION =
@@ -40,11 +34,9 @@ public final class LeafScanner {
 	private final BlockPos.MutableBlockPos samplePos = new BlockPos.MutableBlockPos();
 	private ClientLevel lastLevel;
 	private boolean pollenActive;
-	/** Loaded inner-sphere samples and how many were leaves, for canopy density. */
 	private int canopySamples;
 	private int canopyLeaves;
 	private int ticksSinceScan;
-	private int debugTicks;
 
 	public void tick(final Minecraft client) {
 		ClientLevel level = client.level;
@@ -60,11 +52,6 @@ public final class LeafScanner {
 		}
 
 		WindState.tick(level);
-
-		if (FoliageSettings.DEBUG && ++this.debugTicks >= 100) {
-			this.debugTicks = 0;
-			LOGGER.info("Foliage Enhancer active particles: {}", ParticleBudget.active());
-		}
 
 		if (!FoliageSettings.ENABLED) {
 			return;
@@ -85,34 +72,29 @@ public final class LeafScanner {
 
 		final Holder<Biome> biome = level.getBiome(player.blockPosition());
 
-		// Pollen: decided once per scan from the player's surroundings, not per
-		// sample. Only in a Flower Forest, in daylight, when it isn't raining.
 		this.pollenActive = FoliageSettings.POLLEN_ENABLED
 			&& level.isBrightOutside()
 			&& !level.isRaining()
 			&& biome.is(Biomes.FLOWER_FOREST);
 
-		// Inner sphere: every supported leaf type. Also measures canopy density.
 		this.canopySamples = 0;
 		this.canopyLeaves = 0;
 		this.scanPass(level, player, 0, FoliageSettings.SCAN_RADIUS, FoliageSettings.SAMPLES_PER_RUN, false);
 		WindState.setTerrainTarget(this.terrainWind(biome));
 
-		// Outer shell out to vanilla's particle range: only the leaf types whose
-		// vanilla particles the mixin suppresses (Poplar, oak, birch, dark oak).
 		final boolean anyReplaced = FoliageSettings.POPLAR_LEAVES_ENABLED
 			|| FoliageSettings.CHERRY_PETALS_ENABLED
 			|| FoliageSettings.PALE_OAK_LEAVES_ENABLED
 			|| FoliageSettings.OAK_LEAVES_ENABLED
 			|| FoliageSettings.BIRCH_LEAVES_ENABLED
 			|| FoliageSettings.DARK_OAK_LEAVES_ENABLED;
-		if (anyReplaced && FoliageSettings.POPLAR_SCAN_RADIUS > FoliageSettings.SCAN_RADIUS) {
+		if (anyReplaced && FoliageSettings.OUTER_SCAN_RADIUS > FoliageSettings.SCAN_RADIUS) {
 			this.scanPass(
 				level,
 				player,
 				FoliageSettings.SCAN_RADIUS,
-				FoliageSettings.POPLAR_SCAN_RADIUS,
-				FoliageSettings.POPLAR_OUTER_SAMPLES_PER_RUN,
+				FoliageSettings.OUTER_SCAN_RADIUS,
+				FoliageSettings.OUTER_SAMPLES_PER_RUN,
 				true
 			);
 		}
@@ -139,9 +121,6 @@ public final class LeafScanner {
 				return;
 			}
 
-			// Rejection-sample a point inside the sphere / shell. Re-drawing (bounded
-			// to 8 tries) keeps "samples" meaning real in-range positions, instead of
-			// silently discarding about half of them.
 			int dx = 0;
 			int dy = 0;
 			int dz = 0;
@@ -187,17 +166,8 @@ public final class LeafScanner {
 				if (replacedOnly || !FoliageSettings.SPRUCE_NEEDLES_ENABLED) {
 					continue;
 				}
-				spawnChance = FoliageSettings.SPAWN_CHANCE;
-				if (FoliageSettings.USE_BLOCK_TINT) {
-					int tint = level.getClientLeafTintColor(this.samplePos);
-					if (tint == -1) {
-						tint = FoliageSettings.SPRUCE_FALLBACK_TINT;
-					}
-					// Block tint varies per position, so this path still allocates.
-					option = ColorParticleOption.create(FoliageEnhancerClient.NEEDLE, tint);
-				} else {
-					option = NEEDLE_OPTION;
-				}
+				spawnChance = FoliageSettings.SPRUCE_SPAWN_CHANCE;
+				option = NEEDLE_OPTION;
 			} else if (block == Blocks.RED_POPLAR_LEAVES) {
 				if (!FoliageSettings.POPLAR_LEAVES_ENABLED) {
 					continue;
@@ -230,7 +200,6 @@ public final class LeafScanner {
 				option = ColorParticleOption.create(FoliageEnhancerClient.CHERRY_PETAL, LeafColours.cherry(random));
 			} else if (isEnabledBroadleaf(block)) {
 				spawnChance = FoliageSettings.BROADLEAF_SPAWN_CHANCE;
-				// Biome-blended tint like vanilla's TINTED_LEAVES, then varied per leaf.
 				final int biomeTint = level.getClientLeafTintColor(this.samplePos);
 				if (block == Blocks.OAK_LEAVES) {
 					option = ColorParticleOption.create(FoliageEnhancerClient.OAK_LEAF, LeafColours.oak(biomeTint, random));
@@ -240,7 +209,7 @@ public final class LeafScanner {
 					option = ColorParticleOption.create(FoliageEnhancerClient.DARK_OAK_LEAF, LeafColours.darkOak(biomeTint, random));
 				}
 			} else if (this.pollenActive && !replacedOnly && state.is(BlockTags.SMALL_FLOWERS)) {
-				if (ParticleBudget.ambient() >= (int) (FoliageSettings.PARTICLE_BUDGET * FoliageSettings.POLLEN_BUDGET_SHARE)) {
+				if (ParticleBudget.pollen() >= (int) (FoliageSettings.PARTICLE_BUDGET * FoliageSettings.POLLEN_BUDGET_SHARE)) {
 					continue;
 				}
 				if (random.nextFloat() >= FoliageSettings.POLLEN_SPAWN_CHANCE) {
@@ -275,10 +244,9 @@ public final class LeafScanner {
 
 			this.samplePos.setY(leafY);
 
-			if (option.getType() != FoliageEnhancerClient.NEEDLE) {
-				if (ParticleBudget.active() >= (int) (FoliageSettings.PARTICLE_BUDGET * FoliageSettings.POPLAR_BUDGET_SHARE)) {
-					continue;
-				}
+			if (option.getType() != FoliageEnhancerClient.NEEDLE
+				&& ParticleBudget.active() >= (int) (FoliageSettings.PARTICLE_BUDGET * FoliageSettings.LEAF_BUDGET_SHARE)) {
+				continue;
 			}
 
 			if (random.nextFloat() >= spawnChance) {
@@ -301,14 +269,12 @@ public final class LeafScanner {
 		}
 	}
 
-	/** True when the block is oak / birch / dark oak leaves and that type is switched on. */
 	public static boolean isEnabledBroadleaf(final Block block) {
 		return block == Blocks.OAK_LEAVES && FoliageSettings.OAK_LEAVES_ENABLED
 			|| block == Blocks.BIRCH_LEAVES && FoliageSettings.BIRCH_LEAVES_ENABLED
 			|| block == Blocks.DARK_OAK_LEAVES && FoliageSettings.DARK_OAK_LEAVES_ENABLED;
 	}
 
-	/** Biome factor, then damped by the canopy the scanner actually found around the player. */
 	private float terrainWind(final Holder<Biome> biome) {
 		final float base;
 		if (biome.is(Biomes.DARK_FOREST) || biome.is(Biomes.PALE_GARDEN)) {

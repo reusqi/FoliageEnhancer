@@ -3,10 +3,15 @@
 	"id": "foliageenhancer",
 	"version": "${version}",
 	"name": "Foliage Enhancer",
-	"description": "Client-side falling leaves, spruce needles and Poplar leaves that drift on a shared wind with gusts.",
+	"description": "Falling leaves, petals, needles and pollen that drift on a shared wind. Client-side only.",
 	"authors": [
 		"reusqi"
 	],
+	"contact": {
+		"homepage": "https://github.com/reusqi/Foliage-Enhancer",
+		"sources": "https://github.com/reusqi/Foliage-Enhancer",
+		"issues": "https://github.com/reusqi/Foliage-Enhancer/issues"
+	},
 	"license": "CC0-1.0",
 	"icon": "assets/foliageenhancer/icon.png",
 	"environment": "client",

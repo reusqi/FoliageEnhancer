@@ -13,19 +13,11 @@ import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/**
- * User settings, saved to {@code config/foliageenhancer.properties}.
- *
- * <p>Uses plain {@link Properties} so no extra dependency is needed. Missing or
- * invalid values fall back to defaults and are clamped to safe ranges, and the
- * file is re-written so it always lists every option. {@link #apply()} copies
- * the user values into {@link FoliageSettings}, which the rest of the mod reads.
- */
+/** Reads and writes config/foliageenhancer.properties. */
 public final class FoliageConfig {
 	private static final Logger LOGGER = LoggerFactory.getLogger(FoliageEnhancerClient.MOD_ID);
 	private static final String FILE_NAME = "foliageenhancer.properties";
 
-	/** Quality presets. CUSTOM uses the density / budget / range values below. */
 	public enum Preset {
 		PERFORMANCE(0.5F, 80, 24),
 		BALANCED(1.0F, 160, 32),
@@ -50,7 +42,6 @@ public final class FoliageConfig {
 	public static final int MIN_RANGE = 8;
 	public static final int MAX_RANGE = 32;
 
-	// ---- user values (defaults = BALANCED) ----
 	public static boolean enabled = true;
 	public static boolean spruceNeedles = true;
 	public static boolean poplarLeaves = true;
@@ -61,13 +52,10 @@ public final class FoliageConfig {
 	public static boolean pollen = true;
 	public static boolean paleOakLeaves = true;
 	public static boolean wind = true;
-	public static boolean debug = false;
 	public static Preset preset = Preset.BALANCED;
-	/** Used only when preset == CUSTOM. */
+	// Used by the Custom preset
 	public static float density = 1.0F;
-	/** Used only when preset == CUSTOM. */
 	public static int particleBudget = 160;
-	/** Used only when preset == CUSTOM. */
 	public static int particleRange = 32;
 
 	private FoliageConfig() {
@@ -77,7 +65,6 @@ public final class FoliageConfig {
 		return FabricLoader.getInstance().getConfigDir().resolve(FILE_NAME);
 	}
 
-	/** Load from disk (creating the file if missing), then apply. Never throws. */
 	public static void load() {
 		final Path file = path();
 		final Properties props = new Properties();
@@ -85,7 +72,7 @@ public final class FoliageConfig {
 			try (InputStream in = Files.newInputStream(file)) {
 				props.load(in);
 			} catch (IOException | IllegalArgumentException e) {
-				LOGGER.warn("Could not read {}, using defaults", file, e);
+				LOGGER.warn("Failed to read config, using defaults", e);
 			}
 		}
 
@@ -99,17 +86,15 @@ public final class FoliageConfig {
 		pollen = bool(props, "pollen", pollen);
 		paleOakLeaves = bool(props, "pale_oak_leaves", paleOakLeaves);
 		wind = bool(props, "wind", wind);
-		debug = bool(props, "debug", debug);
 		preset = presetOf(props.getProperty("preset"), preset);
-		density = clamp(flt(props, "density", density), MIN_DENSITY, MAX_DENSITY);
-		particleBudget = clamp(integer(props, "particle_budget", particleBudget), MIN_BUDGET, MAX_BUDGET);
-		particleRange = clamp(integer(props, "particle_range", particleRange), MIN_RANGE, MAX_RANGE);
+		density = Math.clamp(flt(props, "density", density), MIN_DENSITY, MAX_DENSITY);
+		particleBudget = Math.clamp(integer(props, "particle_budget", particleBudget), MIN_BUDGET, MAX_BUDGET);
+		particleRange = Math.clamp(integer(props, "particle_range", particleRange), MIN_RANGE, MAX_RANGE);
 
 		apply();
 		save();
 	}
 
-	/** Write current values to disk. Never throws. */
 	public static void save() {
 		final Path file = path();
 		final Properties props = new Properties();
@@ -123,7 +108,6 @@ public final class FoliageConfig {
 		props.setProperty("pollen", Boolean.toString(pollen));
 		props.setProperty("pale_oak_leaves", Boolean.toString(paleOakLeaves));
 		props.setProperty("wind", Boolean.toString(wind));
-		props.setProperty("debug", Boolean.toString(debug));
 		props.setProperty("preset", preset.name().toLowerCase(Locale.ROOT));
 		props.setProperty("density", Float.toString(density));
 		props.setProperty("particle_budget", Integer.toString(particleBudget));
@@ -132,19 +116,13 @@ public final class FoliageConfig {
 		try {
 			Files.createDirectories(file.getParent());
 			try (OutputStream out = Files.newOutputStream(file)) {
-				props.store(out, "Foliage Enhancer settings\n"
-					+ "preset: performance | balanced | high | custom\n"
-					+ "density, particle_budget and particle_range are only used when preset=custom\n"
-					+ "density: " + MIN_DENSITY + "-" + MAX_DENSITY
-					+ ", particle_budget: " + MIN_BUDGET + "-" + MAX_BUDGET
-					+ ", particle_range (blocks): " + MIN_RANGE + "-" + MAX_RANGE);
+				props.store(out, "Foliage Enhancer config");
 			}
 		} catch (IOException e) {
-			LOGGER.warn("Could not write {}", file, e);
+			LOGGER.warn("Failed to save config", e);
 		}
 	}
 
-	/** Copy user values into FoliageSettings. Call after any change. */
 	public static void apply() {
 		final float d = preset == Preset.CUSTOM ? density : preset.density;
 		final int budget = preset == Preset.CUSTOM ? particleBudget : preset.budget;
@@ -160,20 +138,18 @@ public final class FoliageConfig {
 		FoliageSettings.POLLEN_ENABLED = pollen;
 		FoliageSettings.PALE_OAK_LEAVES_ENABLED = paleOakLeaves;
 		FoliageSettings.WIND_ENABLED = wind;
-		FoliageSettings.DEBUG = debug;
 
 		FoliageSettings.PARTICLE_BUDGET = budget;
 		FoliageSettings.SCAN_RADIUS = Math.min(FoliageSettings.BASE_SCAN_RADIUS, range);
-		FoliageSettings.POPLAR_SCAN_RADIUS = range;
+		FoliageSettings.OUTER_SCAN_RADIUS = range;
 		FoliageSettings.SAMPLES_PER_RUN = Math.max(1, Math.round(FoliageSettings.BASE_SAMPLES_PER_RUN * d));
 
-		// Keep outer-shell sample density equal to the inner sphere: scale by
-		// shell volume relative to the default 16..32 shell.
+		// Keep outer sample density in line with the inner sphere
 		final int inner = FoliageSettings.SCAN_RADIUS;
 		final double shell = (double) range * range * range - (double) inner * inner * inner;
 		final double baseShell = 32.0 * 32 * 32 - 16.0 * 16 * 16;
-		FoliageSettings.POPLAR_OUTER_SAMPLES_PER_RUN =
-			shell <= 0 ? 0 : (int) Math.round(FoliageSettings.BASE_POPLAR_OUTER_SAMPLES_PER_RUN * d * shell / baseShell);
+		FoliageSettings.OUTER_SAMPLES_PER_RUN =
+			shell <= 0 ? 0 : (int) Math.round(FoliageSettings.BASE_OUTER_SAMPLES_PER_RUN * d * shell / baseShell);
 	}
 
 	private static boolean bool(final Properties p, final String key, final boolean def) {
@@ -219,13 +195,5 @@ public final class FoliageConfig {
 		} catch (IllegalArgumentException e) {
 			return def;
 		}
-	}
-
-	private static int clamp(final int v, final int lo, final int hi) {
-		return Math.max(lo, Math.min(hi, v));
-	}
-
-	private static float clamp(final float v, final float lo, final float hi) {
-		return Math.max(lo, Math.min(hi, v));
 	}
 }

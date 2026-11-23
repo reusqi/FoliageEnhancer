@@ -3,7 +3,15 @@ package com.reusqi.foliageenhancer.client.gui;
 import com.reusqi.foliageenhancer.client.FoliageConfig;
 
 import java.util.Locale;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
+import java.util.function.Consumer;
+import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
 
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.CycleButton;
@@ -14,11 +22,6 @@ import net.minecraft.network.chat.Component;
 
 import org.jspecify.annotations.Nullable;
 
-/**
- * Settings screen built only from vanilla widgets, laid out like the vanilla
- * Video / Sound options sub-screens so it feels native. Changes apply live and
- * are written to the config file when the screen closes.
- */
 public class FoliageSettingsScreen extends OptionsSubScreen {
 	private static final String KEY = "foliageenhancer.options.";
 
@@ -27,7 +30,7 @@ public class FoliageSettingsScreen extends OptionsSubScreen {
 	private @Nullable IntSlider rangeSlider;
 
 	public FoliageSettingsScreen(final @Nullable Screen lastScreen) {
-		super(lastScreen, net.minecraft.client.Minecraft.getInstance().options, Component.translatable(KEY + "title"));
+		super(lastScreen, Minecraft.getInstance().options, Component.translatable(KEY + "title"));
 	}
 
 	@Override
@@ -89,7 +92,7 @@ public class FoliageSettingsScreen extends OptionsSubScreen {
 		this.refreshSliders();
 	}
 
-	/** Sliders are only editable for the Custom preset; otherwise they show the preset's values. */
+	// Sliders are only editable with the Custom preset
 	private void refreshSliders() {
 		final boolean custom = FoliageConfig.preset == FoliageConfig.Preset.CUSTOM;
 		final FoliageConfig.Preset p = FoliageConfig.preset;
@@ -114,28 +117,13 @@ public class FoliageSettingsScreen extends OptionsSubScreen {
 		super.removed();
 	}
 
-	private static AbstractWidget toggle(final String id, final boolean initial, final BoolSetter setter) {
+	private static AbstractWidget toggle(final String id, final boolean initial, final Consumer<Boolean> setter) {
 		return CycleButton.onOffBuilder(initial)
 			.withTooltip(v -> Tooltip.create(Component.translatable(KEY + id + ".tooltip")))
 			.create(Component.translatable(KEY + id), (button, value) -> {
-				setter.set(value);
+				setter.accept(value);
 				FoliageConfig.apply();
 			});
-	}
-
-	@FunctionalInterface
-	private interface BoolSetter {
-		void set(boolean value);
-	}
-
-	@FunctionalInterface
-	private interface IntGetter {
-		int get();
-	}
-
-	@FunctionalInterface
-	private interface IntSetter {
-		void set(int value);
 	}
 
 	private static final class DensitySlider extends AbstractSliderButton {
@@ -176,10 +164,10 @@ public class FoliageSettingsScreen extends OptionsSubScreen {
 		private final int min;
 		private final int max;
 		private final int step;
-		private final IntSetter setter;
+		private final IntConsumer setter;
 
-		IntSlider(final String id, final int min, final int max, final int step, final IntGetter getter, final IntSetter setter) {
-			super(0, 0, 150, 20, Component.literal(""), (double) (getter.get() - min) / (max - min));
+		IntSlider(final String id, final int min, final int max, final int step, final IntSupplier getter, final IntConsumer setter) {
+			super(0, 0, 150, 20, Component.literal(""), (double) (getter.getAsInt() - min) / (max - min));
 			this.id = id;
 			this.min = min;
 			this.max = max;
@@ -206,7 +194,7 @@ public class FoliageSettingsScreen extends OptionsSubScreen {
 
 		@Override
 		protected void applyValue() {
-			this.setter.set(this.current());
+			this.setter.accept(this.current());
 			FoliageConfig.apply();
 		}
 	}

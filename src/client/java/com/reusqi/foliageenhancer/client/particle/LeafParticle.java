@@ -12,14 +12,12 @@ import net.minecraft.client.particle.SpriteSet;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ColorParticleOption;
-import net.minecraft.core.particles.SimpleParticleType;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
 /**
- * A small leaf or needle that falls slowly, spins, and drifts sideways. All
- * numbers come from {@link ParticleProfile}; this class only contains the
- * behaviour.
+ * A leaf, needle, petal or pollen mote that falls, spins and drifts. All
+ * numbers come from {@link ParticleProfile}.
  */
 public class LeafParticle extends SingleQuadParticle {
 	private final ParticleProfile profile;
@@ -27,10 +25,10 @@ public class LeafParticle extends SingleQuadParticle {
 	private final double driftDirectionX;
 	private final double driftDirectionZ;
 	private final float driftPhaseStep;
-	private float driftPhase;
-	private boolean landed;
 	private final BlockPos.MutableBlockPos shelterPos = new BlockPos.MutableBlockPos();
+	private float driftPhase;
 	private float windFactor = 1.0F;
+	private boolean landed;
 
 	LeafParticle(
 		final ClientLevel level,
@@ -43,40 +41,36 @@ public class LeafParticle extends SingleQuadParticle {
 		super(level, x, y, z, sprite);
 		this.profile = profile;
 
-		this.quadSize = this.profile.size();
-		this.setSize(this.profile.size(), this.profile.size());
-		this.lifetime = this.profile.lifetime();
+		this.quadSize = profile.size();
+		this.setSize(profile.size(), profile.size());
+		this.lifetime = profile.lifetime();
 
-		this.yd = -this.profile.fallSpeed() * (0.7F + this.random.nextFloat() * 0.6F);
-
-		this.rollSpeed = (this.random.nextFloat() * 2.0F - 1.0F) * this.profile.rotationSpeed();
+		this.yd = -profile.fallSpeed() * (0.7F + this.random.nextFloat() * 0.6F);
+		this.rollSpeed = (this.random.nextFloat() * 2.0F - 1.0F) * profile.rotationSpeed();
 
 		float driftAngle = this.random.nextFloat() * Mth.TWO_PI;
 		this.driftDirectionX = Mth.cos(driftAngle);
 		this.driftDirectionZ = Mth.sin(driftAngle);
 		this.driftPhase = this.random.nextFloat() * Mth.TWO_PI;
-		float driftPeriod = this.profile.driftPeriodTicks() * (0.7F + this.random.nextFloat() * 0.6F);
+		float driftPeriod = profile.driftPeriodTicks() * (0.7F + this.random.nextFloat() * 0.6F);
 		this.driftPhaseStep = Mth.TWO_PI / driftPeriod;
 
-		ParticleBudget.increment();
-		if (this.profile.ambient()) {
-			ParticleBudget.incrementAmbient();
-		}
+		ParticleBudget.add(this.isPollen());
+	}
+
+	private boolean isPollen() {
+		return this.profile == ParticleProfile.POLLEN;
 	}
 
 	@Override
 	protected SingleQuadParticle.Layer getLayer() {
-		// TRANSLUCENT so the alpha fade below is actually rendered.
 		return SingleQuadParticle.Layer.TRANSLUCENT;
 	}
 
 	@Override
 	public void remove() {
 		if (!this.removed) {
-			ParticleBudget.decrement();
-			if (this.profile.ambient()) {
-				ParticleBudget.decrementAmbient();
-			}
+			ParticleBudget.remove(this.isPollen());
 		}
 
 		super.remove();
@@ -93,8 +87,7 @@ public class LeafParticle extends SingleQuadParticle {
 			return;
 		}
 
-		// On first ground contact, shorten the remaining life to one fade so the
-		// camera-facing quad does not stand upright on the ground for seconds.
+		// Fade out quickly once landed
 		if (this.onGround && !this.landed) {
 			this.landed = true;
 			this.lifetime = Math.min(this.lifetime, this.age + this.profile.fadeTicks());
@@ -109,7 +102,7 @@ public class LeafParticle extends SingleQuadParticle {
 			double drift = Mth.sin(this.driftPhase) * this.profile.driftSpeed();
 			this.xd = this.driftDirectionX * drift;
 			this.zd = this.driftDirectionZ * drift;
-			// Re-check shelter every few ticks (staggered by spawn age) rather than per tick.
+
 			if (this.age % FoliageSettings.SHELTER_CHECK_INTERVAL_TICKS == 1) {
 				this.shelterPos.set(this.x, this.y, this.z);
 				this.windFactor = this.level.canSeeSky(this.shelterPos) ? 1.0F : FoliageSettings.SHELTERED_WIND_FACTOR;
@@ -117,6 +110,7 @@ public class LeafParticle extends SingleQuadParticle {
 			final float wind = this.profile.windResponse() * this.windFactor;
 			this.xd += WindState.windX * wind;
 			this.zd += WindState.windZ * wind;
+
 			this.oRoll = this.roll;
 			this.roll += this.rollSpeed;
 		} else {
@@ -133,101 +127,11 @@ public class LeafParticle extends SingleQuadParticle {
 		this.zd *= this.profile.drag();
 	}
 
-	public static final class Provider implements ParticleProvider<SimpleParticleType> {
-		private final SpriteSet sprites;
-
-		public Provider(final SpriteSet sprites) {
-			this.sprites = sprites;
-		}
-
-		@Override
-		public Particle createParticle(
-			final SimpleParticleType options,
-			final ClientLevel level,
-			final double x,
-			final double y,
-			final double z,
-			final double xAux,
-			final double yAux,
-			final double zAux,
-			final RandomSource random
-		) {
-			if (ParticleBudget.isFull()) {
-				return null;
-			}
-
-			return new LeafParticle(level, x, y, z, this.sprites.get(random), ParticleProfile.LEAF);
-		}
-	}
-
-	public static final class NeedleProvider implements ParticleProvider<ColorParticleOption> {
-		private final SpriteSet sprites;
-
-		public NeedleProvider(final SpriteSet sprites) {
-			this.sprites = sprites;
-		}
-
-		@Override
-		public Particle createParticle(
-			final ColorParticleOption options,
-			final ClientLevel level,
-			final double x,
-			final double y,
-			final double z,
-			final double xAux,
-			final double yAux,
-			final double zAux,
-			final RandomSource random
-		) {
-			if (ParticleBudget.isFull()) {
-				return null;
-			}
-
-			LeafParticle particle = new LeafParticle(level, x, y, z, this.sprites.get(random), ParticleProfile.NEEDLE);
-			particle.setColor(options.getRed(), options.getGreen(), options.getBlue());
-			return particle;
-		}
-	}
-
-	public static final class PoplarProvider implements ParticleProvider<ColorParticleOption> {
-		private final SpriteSet sprites;
-
-		public PoplarProvider(final SpriteSet sprites) {
-			this.sprites = sprites;
-		}
-
-		@Override
-		public Particle createParticle(
-			final ColorParticleOption options,
-			final ClientLevel level,
-			final double x,
-			final double y,
-			final double z,
-			final double xAux,
-			final double yAux,
-			final double zAux,
-			final RandomSource random
-		) {
-			if (ParticleBudget.isFull()) {
-				return null;
-			}
-
-			LeafParticle particle = new LeafParticle(level, x, y, z, this.sprites.get(random), ParticleProfile.POPLAR);
-			particle.setColor(options.getRed(), options.getGreen(), options.getBlue());
-			return particle;
-		}
-	}
-
-	/**
-	 * Generic provider for colour-carrying leaf types: one sprite picked at
-	 * random from the type's variants, physics from the given profile, colour
-	 * from the spawn option.
-	 */
-	public static final class TintedProvider implements ParticleProvider<ColorParticleOption> {
+	public static final class Provider implements ParticleProvider<ColorParticleOption> {
 		private final SpriteSet sprites;
 		private final ParticleProfile profile;
 
-		public TintedProvider(final SpriteSet sprites, final ParticleProfile profile) {
+		public Provider(final SpriteSet sprites, final ParticleProfile profile) {
 			this.sprites = sprites;
 			this.profile = profile;
 		}

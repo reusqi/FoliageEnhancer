@@ -41,8 +41,7 @@ dependencies {
 	// Fabric API. This is technically optional, but you probably want it anyway.
 	implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 
-	// Mod Menu: optional. Compiled against, and present in the dev client for
-	// testing, but NOT bundled or required; players without it are unaffected.
+	// Mod Menu
 	compileOnly "maven.modrinth:modmenu:${project.modmenu_version}"
 	localRuntime "maven.modrinth:modmenu:${project.modmenu_version}"
 }

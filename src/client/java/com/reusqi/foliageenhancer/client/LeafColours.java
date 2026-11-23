@@ -4,14 +4,7 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
-/**
- * Per-leaf colour variation. Oak, birch and dark oak textures are white, so the
- * final colour is the biome tint (what vanilla uses) with small brightness and
- * hue wobble, plus a share of leaves already turning to autumn colours. Cherry
- * textures are already pink, so cherry returns a near-white multiplier.
- *
- * <p>Pure int maths, no allocation. Every number lives in FoliageSettings.
- */
+/** Per-leaf colour variation. */
 public final class LeafColours {
 	private LeafColours() {
 	}

@@ -2,12 +2,11 @@ package com.reusqi.foliageenhancer.client;
 
 /**
  * Hard cap on particles created by this mod. Only the client tick thread
- * touches it, so a plain int is sufficient.
+ * touches it, so plain ints are sufficient.
  */
 public final class ParticleBudget {
 	private static int active;
-	/** Ambient motes only (pollen), so their share is measured apart from leaves. */
-	private static int ambient;
+	private static int pollen;
 
 	private ParticleBudget() {
 	}
@@ -16,36 +15,32 @@ public final class ParticleBudget {
 		return active >= FoliageSettings.PARTICLE_BUDGET;
 	}
 
-	public static void increment() {
-		active++;
+	public static int active() {
+		return active;
 	}
 
-	public static void decrement() {
+	public static int pollen() {
+		return pollen;
+	}
+
+	public static void add(final boolean isPollen) {
+		active++;
+		if (isPollen) {
+			pollen++;
+		}
+	}
+
+	public static void remove(final boolean isPollen) {
 		if (active > 0) {
 			active--;
+		}
+		if (isPollen && pollen > 0) {
+			pollen--;
 		}
 	}
 
 	public static void reset() {
 		active = 0;
-		ambient = 0;
-	}
-
-	public static void incrementAmbient() {
-		ambient++;
-	}
-
-	public static void decrementAmbient() {
-		if (ambient > 0) {
-			ambient--;
-		}
-	}
-
-	public static int ambient() {
-		return ambient;
-	}
-
-	public static int active() {
-		return active;
+		pollen = 0;
 	}
 }

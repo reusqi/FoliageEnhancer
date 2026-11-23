@@ -1,28 +1,30 @@
 # Foliage Enhancer
 
-A client-side Fabric mod that adds ambient foliage particles:
+Client-side Fabric mod that adds falling leaves, petals, needles and pollen.
 
-- Spruce needles that fall, spin and drift
-- Red, orange and yellow Poplar leaves that replace the vanilla ones (out to the vanilla 32-block particle range)
-- A shared wind with periodic gusts; particles under cover are sheltered from it
-- Soft fade-out when particles land or expire
-- A hard particle budget so performance stays predictable
+## Features
 
-Client-only: it never changes the world and works without anything on the server.
+- Leaves for oak, birch, dark oak, pale oak and poplar, replacing vanilla's
+- Cherry petals and blossoms
+- Spruce needles
+- Pollen over flowers in Flower Forests
+- Wind and gusts, stronger in the open and during storms, calmer in forests and under cover
+- Settings screen under Options, or through Mod Menu
+
+Works in singleplayer and on any server. Nothing is needed server-side.
 
 ## Requirements
 
-- Minecraft 26.4 (currently built against 26.4-snapshot-10)
-- Fabric Loader 0.20.1+
+- Minecraft 26.4
+- Fabric Loader 0.20.1 or newer
 - Fabric API
+- Mod Menu (optional)
 
 ## Building
 
 ```
-.\gradlew.bat build
+./gradlew build
 ```
-
-The jar is written to `build/libs/`.
 
 ## License
 
