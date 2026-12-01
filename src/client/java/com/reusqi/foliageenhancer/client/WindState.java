@@ -3,17 +3,6 @@ package com.reusqi.foliageenhancer.client;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.util.Mth;
 
-/**
- * Shared, client-side wind state. Updated once per client tick from the
- * END_CLIENT_TICK handler, never per particle. All fields are static floats
- * and the update is allocation-free.
- *
- * <p>The breeze is smoothed toward a new target every
- * {@link FoliageSettings#WIND_CHANGE_INTERVAL_TICKS} ticks. Separately, short
- * gusts occur on a random 500-700 tick timer; each gust applies a strength
- * multiplier (ramp up 20 ticks, hold 80, ramp down 40) to the breeze output
- * without feeding back into the smoothing, so there is no compounding.
- */
 public final class WindState {
 	public static float windX;
 	public static float windZ;
@@ -29,9 +18,7 @@ public final class WindState {
 	private static int ticksSinceChange;
 	private static int changeInterval;
 
-	/** Ticks remaining until the next gust starts (counts down). */
 	private static int gustIntervalTicks;
-	/** Ticks remaining in the current gust envelope (&gt;0 means gusting). */
 	private static int gustTicksLeft;
 
 	private WindState() {
@@ -64,7 +51,7 @@ public final class WindState {
 		} else if (gustIntervalTicks > 0) {
 			gustIntervalTicks--;
 		} else {
-			gustTicksLeft = 139; // first tick of the 140-tick envelope
+			gustTicksLeft = 139;
 			intensity = gustIntensity(gustTicksLeft);
 			gustIntervalTicks =
 				level.getRandom().nextInt(FoliageSettings.GUST_MAX_INTERVAL_TICKS - FoliageSettings.GUST_MIN_INTERVAL_TICKS)
@@ -82,7 +69,6 @@ public final class WindState {
 	}
 
 	private static float gustIntensity(final int remaining) {
-		// remaining: 139..0 after this tick's decrement; envelope 20/80/40.
 		if (remaining >= 120) {
 			return (140 - remaining) / 20.0F;
 		}

@@ -4,7 +4,6 @@ import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
-/** Per-leaf colour variation. */
 public final class LeafColours {
 	private LeafColours() {
 	}

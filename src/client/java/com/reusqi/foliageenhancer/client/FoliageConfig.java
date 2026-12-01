@@ -13,7 +13,6 @@ import net.fabricmc.loader.api.FabricLoader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Reads and writes config/foliageenhancer.properties. */
 public final class FoliageConfig {
 	private static final Logger LOGGER = LoggerFactory.getLogger(FoliageEnhancerClient.MOD_ID);
 	private static final String FILE_NAME = "foliageenhancer.properties";
@@ -53,7 +52,6 @@ public final class FoliageConfig {
 	public static boolean paleOakLeaves = true;
 	public static boolean wind = true;
 	public static Preset preset = Preset.BALANCED;
-	// Used by the Custom preset
 	public static float density = 1.0F;
 	public static int particleBudget = 160;
 	public static int particleRange = 32;
@@ -144,7 +142,6 @@ public final class FoliageConfig {
 		FoliageSettings.OUTER_SCAN_RADIUS = range;
 		FoliageSettings.SAMPLES_PER_RUN = Math.max(1, Math.round(FoliageSettings.BASE_SAMPLES_PER_RUN * d));
 
-		// Keep outer sample density in line with the inner sphere
 		final int inner = FoliageSettings.SCAN_RADIUS;
 		final double shell = (double) range * range * range - (double) inner * inner * inner;
 		final double baseShell = 32.0 * 32 * 32 - 16.0 * 16 * 16;

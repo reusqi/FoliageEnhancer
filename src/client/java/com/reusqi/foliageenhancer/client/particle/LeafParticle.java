@@ -15,10 +15,6 @@ import net.minecraft.core.particles.ColorParticleOption;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 
-/**
- * A leaf, needle, petal or pollen mote that falls, spins and drifts. All
- * numbers come from {@link ParticleProfile}.
- */
 public class LeafParticle extends SingleQuadParticle {
 	private final ParticleProfile profile;
 	private final float rollSpeed;
@@ -87,7 +83,6 @@ public class LeafParticle extends SingleQuadParticle {
 			return;
 		}
 
-		// Fade out quickly once landed
 		if (this.onGround && !this.landed) {
 			this.landed = true;
 			this.lifetime = Math.min(this.lifetime, this.age + this.profile.fadeTicks());
@@ -118,7 +113,6 @@ public class LeafParticle extends SingleQuadParticle {
 			this.zd = 0.0;
 		}
 
-		// 0.04 is vanilla's gravity scale (see Particle#tick).
 		this.yd -= 0.04 * this.profile.gravity();
 		this.move(this.xd, this.yd, this.zd);
 

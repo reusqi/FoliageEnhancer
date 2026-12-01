@@ -1,19 +1,5 @@
 package com.reusqi.foliageenhancer.client.particle;
 
-/**
- * Tunable values for a single leaf particle.
- *
- * @param size             quad edge length in blocks
- * @param fallSpeed        initial downward speed in blocks per tick (randomised per particle)
- * @param gravity          downward acceleration factor (vanilla scale is 0.04 per tick squared)
- * @param drag             fraction of velocity retained each tick
- * @param rotationSpeed    maximum angular velocity in radians per tick (sign is randomised)
- * @param driftSpeed       maximum sideways speed in blocks per tick
- * @param driftPeriodTicks ticks for one full drift cycle (randomised per particle)
- * @param lifetime         particle lifetime in ticks
- * @param windResponse     fraction of shared wind added to horizontal velocity
- * @param fadeTicks        ticks spent fading out
- */
 public record ParticleProfile(
 	float size,
 	float fallSpeed,

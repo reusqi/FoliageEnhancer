@@ -1,9 +1,5 @@
 package com.reusqi.foliageenhancer.client;
 
-/**
- * Particle and wind tunables. Non-final fields are set from the config by
- * {@link FoliageConfig}; final fields are fixed.
- */
 public final class FoliageSettings {
 	private FoliageSettings() {
 	}
