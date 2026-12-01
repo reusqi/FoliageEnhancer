@@ -17,10 +17,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
-/**
- * Randomly samples blocks around the player and spawns leaf, needle, petal
- * and pollen particles. Runs on the client tick thread only.
- */
 public final class LeafScanner {
 	private static final ColorParticleOption NEEDLE_OPTION =
 		ColorParticleOption.create(FoliageEnhancerClient.NEEDLE, FoliageSettings.NEEDLE_TINT);

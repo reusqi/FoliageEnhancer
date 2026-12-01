@@ -92,7 +92,6 @@ public class FoliageSettingsScreen extends OptionsSubScreen {
 		this.refreshSliders();
 	}
 
-	// Sliders are only editable with the Custom preset
 	private void refreshSliders() {
 		final boolean custom = FoliageConfig.preset == FoliageConfig.Preset.CUSTOM;
 		final FoliageConfig.Preset p = FoliageConfig.preset;

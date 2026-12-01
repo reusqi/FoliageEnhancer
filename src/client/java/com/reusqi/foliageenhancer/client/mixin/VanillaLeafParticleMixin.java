@@ -18,7 +18,6 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Hides vanilla leaf particles for trees this mod replaces. */
 @Mixin(ParticleEngine.class)
 public class VanillaLeafParticleMixin {
 	private static final BlockPos.MutableBlockPos foliageenhancer$sourcePos = new BlockPos.MutableBlockPos();
@@ -40,7 +39,6 @@ public class VanillaLeafParticleMixin {
 
 		final ParticleType<?> type = options.getType();
 
-		// Shared by several trees; check the block above
 		if (type == ParticleTypes.TINTED_LEAVES) {
 			final ClientLevel level = Minecraft.getInstance().level;
 			if (level == null) {
@@ -60,7 +58,6 @@ public class VanillaLeafParticleMixin {
 			return;
 		}
 
-		// Cherry
 		if (type == ParticleTypes.CHERRY_LEAVES) {
 			if (FoliageSettings.CHERRY_PETALS_ENABLED) {
 				cir.setReturnValue(null);
@@ -68,7 +65,6 @@ public class VanillaLeafParticleMixin {
 			return;
 		}
 
-		// Poplar
 		if (!FoliageSettings.POPLAR_LEAVES_ENABLED) {
 			return;
 		}

@@ -1,9 +1,5 @@
 package com.reusqi.foliageenhancer.client;
 
-/**
- * Hard cap on particles created by this mod. Only the client tick thread
- * touches it, so plain ints are sufficient.
- */
 public final class ParticleBudget {
 	private static int active;
 	private static int pollen;
